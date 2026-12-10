@@ -357,3 +357,8 @@ body.near-hand { cursor: pointer; }
   .hero-top { display: grid; grid-template-columns: 1fr auto 1fr; }
   .hero-top .hint { text-align: right; }
 }
+
+/* stat numbers shrink to fit their column (16,000+ is the widest) */
+.nums ul > * { container-type: inline-size; min-width: 0; }
+.nums b { font-size: min(clamp(28px, 2.6vw, 44px), 15.5cqi); }
+@media (max-width: 760px) { .nums b { font-size: min(25px, 15.5cqi); } }
