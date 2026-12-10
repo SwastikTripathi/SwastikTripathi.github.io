@@ -44,7 +44,7 @@ if (reduced || plain) root.classList.add("comp-in"); else requestAnimationFrame(
 // ------------------------------------------------------------ what I build: one concept build per kind of product, no prices
 {
   const PICKS = [["website", "skin-clinic"], ["shop", "skincare-shop"], ["whatsapp", "dental-clinic"], ["portal", "coaching-centre"], ["tool", "saas"], ["website", "restaurant"]];
-  $("#buildGrid").innerHTML = PICKS.map(([pid, slug]) => {
+  const bg = $("#buildGrid"); if (bg) bg.innerHTML = PICKS.map(([pid, slug]) => {
     const d = demoBySlug[slug]; const p = planById[pid]; if (!d || !p) return "";
     return `<li class="rv"><a href="${d.href}"><span class="b-pic"><img src="${d.thumb}" alt="${esc(d.brand)}, a concept site for a ${esc(d.type.toLowerCase())}" loading="lazy" width="960" height="600"></span><span class="b-kind">${esc(p.name)}</span><span class="b-name">${esc(d.brand)} <span class="label">Concept site</span></span><span class="b-pitch">${esc(d.pitch)}</span></a></li>`;
   }).join("");
