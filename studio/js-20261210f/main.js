@@ -33,7 +33,7 @@ function applyCur() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".cur button"); if (!b) return;
   cur = b.dataset.c; try { localStorage.setItem("cur", cur); } catch (_) { /* ignore */ }
-  applyCur(); hint();
+  applyCur();
 });
 const money = (inr, usd) => `<b data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</b>`;
 const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</span>`;
@@ -200,49 +200,29 @@ $("#copyMail").addEventListener("click", async (e) => {
   catch (_) { const r = document.createRange(); r.selectNodeContents($("#mail")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected, press copy"; }
   setTimeout(() => (b.textContent = "Copy email"), 2200);
 });
-const chip = (name, v, l, sub = "") => `<label class="chip-o"><input type="radio" name="${name}" value="${v}"><span>${esc(l)}${sub ? `<small>${sub}</small>` : ""}</span></label>`;
-$("#typeChips").innerHTML = BIZ_TYPES.map(([v, l]) => chip("type", v, l)).join("");
-$("#planChips").innerHTML = [...PLANS.map((p) => chip("plan", p.id, p.name, `from ${amt(p.inr, p.usd)}`)), chip("plan", "custom", "Custom", "Quoted after a free call"), chip("plan", "care", "Care plan only", `from ${amt(CARE.inr, CARE.usd)}`), chip("plan", "", "Not sure yet", "Start with the audit")].join("");
-$("#fDemo").innerHTML = `<option value="">None in particular</option>` + GROUPS.map((g) => { const ds = DEMOS.filter((d) => d.group === g); return ds.length ? `<optgroup label="${esc(g)}">${ds.map((d) => `<option value="${d.slug}">${esc(d.brand)} (${esc(d.type)})</option>`).join("")}</optgroup>` : ""; }).join("");
-const planLabel = (id) => (id === "care" ? CARE : planById[id]);
-const radio = (n) => { const el = form.querySelector(`input[name="${n}"]:checked`); return el ? el.value : ""; };
-function hint() {
-  const id = radio("plan"), p = planLabel(id), demo = demoBySlug[$("#fDemo").value];
-  if (!p) { $("#fHint").textContent = demo ? `You liked ${demo.brand}. Pick a plan, or leave it to the audit.` : ""; return; }
-  const price = id === "custom" ? "quoted after a free call" : id === "care" ? `from ${cur === "usd" ? CARE.usd : CARE.inr}` : `from ${cur === "usd" ? p.usd : p.inr}, ${p.ready.toLowerCase()}`;
-  $("#fHint").textContent = demo ? `You liked ${demo.brand}. Suggested plan: ${p.name}, ${price}.` : `Selected: ${p.name}, ${price}.`;
-}
-const flash = (el) => { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
-function setRadio(name, v) { const el = form.querySelector(`input[name="${name}"][value="${v}"]`); if (el) { el.checked = true; flash(el.closest(".chip-o")); } }
-function preset({ plan, type, demo }) {
-  if (demo) { $("#fDemo").value = demo.slug; flash($("#fDemo").closest(".fl")); }
-  if (type) { setRadio("type", type); showErr("type", ""); }
-  if (plan != null) setRadio("plan", plan);
-  hint();
+// form: name, business, email or phone, and an optional note. "Get one like this" pre-fills the note.
+function preset({ plan, demo }) {
+  const p = plan === "care" ? CARE : planById[plan];
+  const note = demo ? `I liked the ${demo.brand} concept site${p ? ` (${p.name})` : ""}.` : p ? `I'm interested in: ${p.name}.` : "";
+  const m = $("#fMsg"); if (note && (!m.value || m.dataset.auto === "1")) { m.value = note; m.dataset.auto = "1"; }
   form.hidden = false; $("#fDone").hidden = true;
   if (innerWidth < 861) { const c = $(".fa-card"); scrollTo({ top: c.getBoundingClientRect().top + scrollY - 70, behavior: reduced ? "auto" : "smooth" }); }
   else go("contact");
   setTimeout(() => $("#fName").focus({ preventScroll: true }), reduced ? 0 : 900);
 }
-function getOne(slug, plan) { const d = demoBySlug[slug]; if (d) preset({ demo: d, type: bizFor(d), plan: plan || (d.plans && d.plans[0]) || "website" }); }
-form.addEventListener("change", (e) => {
-  if (e.target.name === "type") showErr("type", "");
-  if (e.target.id === "fDemo" && !radio("plan")) { const d = demoBySlug[e.target.value]; if (d && d.plans) setRadio("plan", d.plans[0]); }
-  if (e.target.name === "plan" || e.target.id === "fDemo") hint();
-});
+function getOne(slug, plan) { const d = demoBySlug[slug]; if (d) preset({ demo: d, plan: plan || (d.plans && d.plans[0]) || "website" }); }
+$("#fMsg").addEventListener("input", (e) => { e.target.dataset.auto = "0"; });
 const okContact = (v) => { v = v.trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (v.replace(/[^0-9]/g, "").length >= 10 && /^[+0-9 ()-]+$/.test(v)); };
 const RULES = {
   name: [() => $("#fName").value.trim().length >= 2, "Please add your name."],
   biz: [() => $("#fBiz").value.trim().length >= 2, "Please add your business name."],
   contact: [() => okContact($("#fContact").value), "Add an email, or a phone number with at least 10 digits."],
-  type: [() => !!radio("type"), "Pick the closest kind of business."],
-  msg: [() => $("#fMsg").value.trim().length >= 5, "A line about what you need helps me prepare."],
 };
-const FIELD = { name: "#fName", biz: "#fBiz", contact: "#fContact", msg: "#fMsg" };
-const ERR = { name: "#eName", biz: "#eBiz", contact: "#eContact", type: "#eType", msg: "#eMsg" };
+const FIELD = { name: "#fName", biz: "#fBiz", contact: "#fContact" };
+const ERR = { name: "#eName", biz: "#eBiz", contact: "#eContact" };
 function showErr(k, msg) {
   $(ERR[k]).textContent = msg;
-  const el = FIELD[k] ? $(FIELD[k]) : $("#fType");
+  const el = $(FIELD[k]);
   if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
 }
 const check = (k) => { const [ok, msg] = RULES[k]; const good = ok(); showErr(k, good ? "" : msg); return good; };
@@ -255,10 +235,9 @@ Object.entries(FIELD).forEach(([k, sel]) => {
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const bad = Object.keys(RULES).filter((k) => !check(k));
-  if (bad.length) { const k = bad[0]; (FIELD[k] ? $(FIELD[k]) : form.querySelector('input[name="type"]')).focus(); return; }
-  const d = demoBySlug[$("#fDemo").value], id = radio("plan"), p = planLabel(id);
-  const typeL = (BIZ_TYPES.find(([v]) => v === radio("type")) || [, ""])[1];
-  const rows = [["Name", $("#fName").value], ["Business", $("#fBiz").value], ["Type", typeL], ["Plan", p ? (id === "custom" ? "Custom, quoted after a free call" : p.name) : "Not sure yet, audit first"], ["Concept site", d ? d.brand : "None in particular"], ["Contact", $("#fContact").value], ["Message", $("#fMsg").value]];
+  if (bad.length) { $(FIELD[bad[0]]).focus(); return; }
+  const rows = [["Name", $("#fName").value], ["Business", $("#fBiz").value], ["Contact", $("#fContact").value]];
+  if ($("#fMsg").value.trim()) rows.push(["Note", $("#fMsg").value]);
   $("#fDoneH").textContent = `Thank you, ${$("#fName").value.trim().split(" ")[0]}. Your request is ready.`;
   $("#fDoneList").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v).trim())}</dd>`).join("");
   form.hidden = true; $("#fDone").hidden = false; $("#fDone").focus();
