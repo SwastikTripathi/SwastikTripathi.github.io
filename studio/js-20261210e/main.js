@@ -38,41 +38,17 @@ document.addEventListener("click", (e) => {
 const money = (inr, usd) => `<b data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</b>`;
 const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</span>`;
 
-// ------------------------------------------------------------ hero: a live product composition that settles in once
-{
-  const d = demoBySlug["skin-clinic"] || DEMOS[0];
-  $("#compImg").src = d.thumb; $("#compImg").alt = `${d.brand}, a concept site`;
-  $("#compUrl").textContent = fakeUrl(d); $("#compBrand").textContent = d.brand;
-  $$(".bars").forEach((el) => {
-    const v = el.dataset.v.split(",").map(Number), m = Math.max(...v);
-    el.innerHTML = v.map((x, i) => `<b style="--h:${Math.round((x / m) * 100)}%;--i:${i}"></b>`).join("");
-  });
-  const LINES = [["me", "Hi, is Saturday free for a cleaning?"], ["bt", "Yes. Saturday has 11:00 am or 4:30 pm."], ["me", "11 please"], ["bt", "Booked for Sat 11:00 am. I'll remind you on Friday evening."]];
-  const chat = $("#chat");
-  const bubble = ([who, text]) => `<div class="bub ${who}">${esc(text)}</div>`;
-  if (reduced || plain) { chat.innerHTML = LINES.map(bubble).join(""); root.classList.add("comp-in"); }
-  else {
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("comp-in")));
-    let k = 0;
-    const next = () => {
-      if (k >= LINES.length) return;
-      const [who, text] = LINES[k++];
-      const el = document.createElement("div"); el.className = `bub ${who}`; chat.appendChild(el);
-      if (who === "me") { el.textContent = text; setTimeout(next, 700); return; }
-      el.innerHTML = '<i class="typing"><b></b><b></b><b></b></i>';
-      setTimeout(() => { el.textContent = text; setTimeout(next, 800); }, 900);
-    };
-    setTimeout(next, 1100);
-  }
-}
+// ------------------------------------------------------------ hero: text only, fades in once
+if (reduced || plain) root.classList.add("comp-in"); else requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("comp-in")));
 
-// ------------------------------------------------------------ plans at a glance (prices within the first two screens)
-const GLANCE = [["website", ""], ["whatsapp", "from"], ["shop", ""]];
-$("#glance").innerHTML = GLANCE.map(([id, pre]) => {
-  const p = planById[id];
-  const r = p.monthly ? `${esc(p.ready)} · then ${amt(p.monthly.inr, p.monthly.usd)}` : esc(p.ready);
-  return `<li><a href="#plans" data-plan="${id}"><span class="n">${esc(p.name)}</span><span class="p">${pre ? `<small>${pre}</small>` : ""}${amt(p.inr, p.usd)}</span><span class="r">${r}</span></a></li>`;
-}).join("") + `<li><a href="#plans" data-plan="care"><span class="n">${CARE.name}</span><span class="p"><small>from</small>${amt(CARE.inr.replace(" a month", ""), CARE.usd.replace(" a month", ""))}<small> a month</small></span><span class="r">${esc(CARE.what)}</span></a></li>`;
+// ------------------------------------------------------------ what I build: one concept build per kind of product, no prices
+{
+  const PICKS = [["website", "skin-clinic"], ["shop", "skincare-shop"], ["whatsapp", "dental-clinic"], ["portal", "coaching-centre"], ["tool", "saas"], ["website", "restaurant"]];
+  $("#buildGrid").innerHTML = PICKS.map(([pid, slug]) => {
+    const d = demoBySlug[slug]; const p = planById[pid]; if (!d || !p) return "";
+    return `<li class="rv"><a href="${d.href}"><span class="b-pic"><img src="${d.thumb}" alt="${esc(d.brand)}, a concept site for a ${esc(d.type.toLowerCase())}" loading="lazy" width="960" height="600"></span><span class="b-kind">${esc(p.name)}</span><span class="b-name">${esc(d.brand)} <span class="label">Concept site</span></span><span class="b-pitch">${esc(d.pitch)}</span></a></li>`;
+  }).join("");
+}
 
 // ------------------------------------------------------------ leaks picker
 $("#leaksIntro").textContent = LEAKS_INTRO;
@@ -163,7 +139,6 @@ $("#acc").addEventListener("click", (e) => {
 $("#acc").addEventListener("mouseover", (e) => { if (!matchMedia("(hover:hover) and (min-width:861px)").matches) return; const b = e.target.closest(".plate-btn"); if (b) openPlate(b.closest(".plate").dataset.plan); });
 $("#care").innerHTML = `<div><h3>${CARE.name}, optional</h3><p class="cp">${amt(CARE.inr.replace(" a month", ""), CARE.usd.replace(" a month", ""))}<small>a month</small></p><p class="cw">From this price: ${CARE.what}.</p></div><ul>${CARE.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="btn ghost" data-care>Add the care plan</button>`;
 $("#care").addEventListener("click", (e) => { if (e.target.closest("[data-care]")) preset({ plan: "care" }); });
-$("#glance").addEventListener("click", (e) => { const a = e.target.closest("[data-plan]"); if (a && a.dataset.plan !== "care") openPlate(a.dataset.plan); });
 
 // ------------------------------------------------------------ reel: lazy, muted autoplay in view, sound toggle
 {
@@ -193,7 +168,7 @@ $("#cases").innerHTML = PROOF.map((p) => `
       <dl class="case-meta"><dt>Role</dt><dd>${esc((META[p.id] || [])[0] || "Builder")}</dd><dt>Platform</dt><dd>${esc((META[p.id] || [])[1] || "")}</dd><dt>Built with</dt><dd>${esc(p.stack.join(", "))}</dd>${p.url ? `<dt>Live</dt><dd><a href="${p.url}" target="_blank" rel="noopener">${esc(host(p.url))}</a></dd>` : `<dt>Live</dt><dd>Private build, in daily use</dd>`}</dl>
     </div>
     <div class="case-body">
-      <figure class="shot"><img src="assets/proof/${p.id}.jpg" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1600" height="1040"></figure>
+      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=2" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1600" height="1040"></figure>
       <div class="case-cols">
         <div><h4>What I built</h4><p>${esc(p.blurb)}</p></div>
         <div class="you"><h4>What it means for you</h4><p>${esc(FOR_YOU[p.id] || "")}</p></div>

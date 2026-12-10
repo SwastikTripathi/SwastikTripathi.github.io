@@ -546,3 +546,28 @@ html.comp-in .bars b{transform:none!important}
 .c-tag{top:6px;left:auto;right:10px;background:transparent;color:#4c5c50;padding:2px 0;font-size:11.5px}
 .c-tag .label{color:#133621}
 @media (max-width:600px){.c-tag #compBrand{display:none}}
+
+/* T559: text-only hero and "What I build" first */
+.hero-text .hero-grid{grid-template-columns:minmax(0,1fr);align-items:center;padding-bottom:clamp(48px,10vh,120px)}
+.hero-text .hero-copy{max-width:62rem}
+.hero-text h1{max-width:17ch}
+.hero-text .lede{max-width:46ch}
+.build{background:var(--bg);padding:clamp(80px,12vh,150px) var(--m)}
+.build-head{display:grid;grid-template-columns:1fr 1fr;gap:24px 64px;align-items:end;margin-bottom:44px}
+.build h2{font-size:var(--step-head)}
+.build-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,36px)}
+.build-grid a{display:grid;gap:8px;text-decoration:none;color:inherit}
+.b-pic{display:block;aspect-ratio:16/10;overflow:hidden;background:#0c2416;box-shadow:0 0 0 1px rgba(244,217,108,.12)}
+.b-pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform 500ms cubic-bezier(.2,.7,.2,1)}
+.build-grid a:hover .b-pic img{transform:scale(1.03)}
+.b-kind{font-size:var(--step-small);letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:6px}
+.b-name{font-size:var(--step-lead);font-weight:560;letter-spacing:-.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.b-pitch{color:var(--muted);font-size:var(--step-small);max-width:42ch}
+.build-more{margin-top:36px}
+@media (max-width:900px){.build-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.build-head{grid-template-columns:1fr}}
+@media (max-width:600px){.build-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.b-pic img{transition:none}.build-grid a:hover .b-pic img{transform:none}}
+
+/* T559: projects sit on the page, no boxed panels */
+.case,.case:nth-child(even){background:transparent}
+.shot{background:none;box-shadow:none;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 62%,transparent 100%)}
