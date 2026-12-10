@@ -74,6 +74,13 @@ const STAGES = {
   contact: { f: 'call', o: { rx: .1, ry: -.35, rz: -.42, sc: .98 }, follow: .2 },
 };
 const POINT_O = { rx: .1, ry: -.75, rz: 0 };
+// playful poses
+FINGER.thumbs = { i: 1.02, m: 1.02, r: 1.02, p: 1.02, t: -.1, tA: -.25, iS: 0, mS: 0, rS: 0, pS: 0, hook: .25 };
+FINGER.snapSet = { i: .55, m: .42, r: 1, p: 1, t: .5, tA: .05, iS: 0, mS: 0, rS: 0, pS: 0, hook: 0 };
+const THUMBS_O = { rx: .1, ry: -.25, rz: -1.3, sc: 1 };
+const THUMB_SEL = 'a[download]';
+// extra motion layered on top of the pose: squash (hand-local), pop scale, spin
+const FX = { sq: 0, pop: 1, spin: 0 };
 
 // =============== the hand ===============
 let hand = null, mat = null, group = null, deck = null, deckTex = null, deckS = 0;
@@ -165,6 +172,7 @@ function applyPose(time, amp) {
 const st = {
   stage: null, stageEl: null, pointEl: null, pointUntil: 0, hoverEl: null, cursor: null, touching: false,
   pos: new THREE.Vector2(0, 0), vel: new THREE.Vector2(), aim: 0, pitch: 0, count: 1, lastWave: -10, booted: false,
+  busyUntil: 0,
 };
 let poseMode = '';
 function tweenTo(obj, dur = .7, ease = 'power3.inOut') {
@@ -183,6 +191,12 @@ function pointMode() {
   if (poseMode === 'point') return;
   poseMode = 'point';
   tweenTo({ ...FINGER.point, ...POINT_O, sc: .95 }, .55, 'power3.out');
+}
+
+function thumbsMode() {
+  if (poseMode === 'thumbs') return;
+  poseMode = 'thumbs';
+  tweenTo({ ...FINGER.thumbs, ...THUMBS_O, sc: (STAGES[st.stage] || STAGES.hero).o.sc }, .5, 'back.out(1.6)');
 }
 
 function wave() {
@@ -254,6 +268,7 @@ function onStageChange(name, el) {
 
 // timeline items
 const tlItems = () => $$('.tl > li');
+const headlineEl = $('.hero .headline');
 
 // =============== input ===============
 addEventListener('pointermove', (e) => { st.cursor = [e.clientX, e.clientY]; }, { passive: true });
@@ -312,11 +327,16 @@ function frame() {
   const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .8 : 1);
 
   // who are we pointing at?
+  const busy = now < st.busyUntil;
   let target = null;
-  if (st.hoverEl && st.hoverEl.isConnected) target = st.hoverEl;
+  if (busy) target = null;
+  else if (st.hoverEl && st.hoverEl.isConnected) target = st.hoverEl;
   else if (st.pointEl && now < st.pointUntil) target = st.pointEl;
   else if (st.pointEl) { st.pointEl = null; }
-  if (!target && st.stage === 'oss' && !isMobile()) {
+  // the resume download gets a thumbs-up instead of a point
+  const thumbs = !!(target && target.matches(THUMB_SEL));
+  if (thumbs) target = null;
+  if (!target && !thumbs && !busy && st.stage === 'oss' && !isMobile()) {
     // reads along: point at the entry nearest the stage height
     let best = null, bd = 1e9;
     $$('.oss-row').forEach((el) => { const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - ay); if (d < bd) { bd = d; best = el; } });
@@ -344,7 +364,8 @@ function frame() {
     tx = hx + dx * travel - dx * c0; ty = hy + dy * travel - dy * c0;
     aimT = Math.atan2(dy, dx) - Math.PI / 2 - Math.atan2(-cx, cy) - P.rz;
   } else {
-    if (poseMode !== 'stage') settle(.7);
+    if (thumbs) thumbsMode();
+    else if (poseMode !== 'stage' && !busy) settle(.7);
     const [hx, hy] = toWorld(ax, ay);
     // visual centre of the hand sits on the anchor
     const c = 0.85 * scale;
@@ -358,7 +379,7 @@ function frame() {
       const lim = 1.6 * scale, l = Math.hypot(ox, oy);
       if (l > lim) { ox *= lim / l; oy *= lim / l; }
       tx += ox; ty += oy;
-      aimT = clamp(-(cx - hx) * 0.07, -.3, .3);
+      aimT = thumbs || busy ? 0 : clamp(-(cx - hx) * 0.07, -.3, .3);
       st.pitch += (clamp((cy - hy) * -0.05, -.25, .25) - st.pitch) * (1 - Math.exp(-dt * 4));
     } else aimT = 0;
     if (st.stage === 'path' && poseMode === 'stage') {
@@ -378,6 +399,14 @@ function frame() {
     if (!reduce) { ty += Math.sin(time * 1.1) * .035; tx += Math.sin(time * .7) * .02; }
   }
   if (!target) st.pitch *= 1 - Math.min(1, dt * 2);
+  // phone hero: keep the wrist clear of the headline, even mid-wave
+  let floorY = -1e9;
+  if (isMobile() && st.stage === 'hero' && headlineEl) {
+    const [, wy] = toWorld(0, headlineEl.getBoundingClientRect().top - 12);
+    const rzc = P.rz + st.aim;
+    floorY = wy + scale * FX.pop * (.36 * Math.abs(Math.cos(rzc)) + .26 * Math.abs(Math.sin(rzc)));
+    ty = Math.max(ty, floorY);
+  }
 
   // springs
   const k = reduce ? 9 : target ? 7 : 5.2;
@@ -385,6 +414,7 @@ function frame() {
   if (!st.booted) { st.pos.set(tx, ty); }
   st.pos.x += (tx - st.pos.x) * (1 - Math.exp(-dt * k));
   st.pos.y += (ty - st.pos.y) * (1 - Math.exp(-dt * k));
+  if (st.pos.y < floorY) st.pos.y = floorY;
   const vx = (st.pos.x - prevX) / Math.max(dt, 1e-3), vy = (st.pos.y - prevY) / Math.max(dt, 1e-3);
   st.vel.x += (vx - st.vel.x) * .2; st.vel.y += (vy - st.vel.y) * .2;
   st.aim += wrapPI(aimT - st.aim) * (1 - Math.exp(-dt * (target ? 9 : 4)));
@@ -396,9 +426,9 @@ function frame() {
   extra.i = trail; extra.m = trail * 1.1; extra.r = trail * 1.2; extra.p = trail * 1.3; extra.t = trail * .5;
 
   group.position.set(st.pos.x, st.pos.y, 0);
-  group.scale.setScalar(scale);
+  group.scale.set(scale * FX.pop * (1 + FX.sq), scale * FX.pop * (1 - FX.sq), scale * FX.pop);
   qz.setFromAxisAngle(AZ, P.rz + st.aim + lean);
-  qy.setFromAxisAngle(AY, P.ry + (reduce ? 0 : Math.sin(time * .6) * .06));
+  qy.setFromAxisAngle(AY, P.ry + FX.spin + (reduce ? 0 : Math.sin(time * .6) * .06));
   qx.setFromAxisAngle(AX, P.rx + st.pitch + clamp(st.vel.y * .03, -.2, .2) * drag);
   group.quaternion.copy(qz).multiply(qy).multiply(qx);
   applyPose(time, reduce ? 0 : 1);
@@ -407,6 +437,7 @@ function frame() {
   const deckT = st.stage === 'work' && poseMode === 'stage' ? 1 : 0;
   deckS += (deckT - deckS) * (1 - Math.exp(-dt * 7));
   deck.visible = deckS > .01; deck.scale.setScalar(Math.max(deckS, .001));
+  stepConfetti(dt);
   if (!(isMobile() && st.stageEl.dataset.m === 'peek')) composer.render();
 
   // move the page's spotlight with the hand
@@ -417,7 +448,234 @@ function frame() {
     document.body.style.setProperty('--hy', sy.toFixed(0) + 'px');
   }
   if (!st.booted) st.booted = true;
+  st.handPx = [sx, sy, scale * H / VIS_H];
 }
+
+// =============== fun: high-five, snap, chrome confetti, finishes ===============
+const STAGE_POSE = () => STAGES[st.stage] || STAGES.hero;
+function handVisible() {
+  return !!hand && !(isMobile() && st.stageEl && st.stageEl.dataset.m === 'peek');
+}
+function busyFor(ms) { st.busyUntil = performance.now() + ms; poseMode = 'fx'; }
+
+function highFive() {
+  if (!hand) return;
+  busyFor(reduce ? 900 : 1100);
+  const o = STAGE_POSE().o;
+  if (reduce) { tweenTo({ ...FINGER.open, rx: 0, ry: 0, rz: 0, sc: o.sc }, .2); return; }
+  gsap.killTweensOf(FX);
+  const tl = gsap.timeline();
+  tl.to(P, { ...FINGER.open, iS: -.1, rS: .1, pS: .24, rx: -.1, ry: 0, rz: 0, sc: o.sc, duration: .22, ease: 'power3.out', overwrite: 'auto' }, 0);
+  // smack: squash flat, then wobble back
+  tl.to(FX, { pop: 1.12, sq: .16, duration: .1, ease: 'power2.in' }, .16);
+  tl.to(FX, { pop: 1, sq: 0, duration: .9, ease: 'elastic.out(1.1, .32)' }, .26);
+}
+
+function snap() {
+  if (!hand) return;
+  if (reduce || !handVisible()) return;
+  busyFor(1700);
+  const o = STAGE_POSE().o;
+  const tl = gsap.timeline();
+  tl.to(P, { ...FINGER.snapSet, rx: .1, ry: -.35, rz: .05, sc: o.sc, duration: .35, ease: 'power2.out', overwrite: 'auto' }, 0);
+  tl.to(P, { m: 1.05, i: .8, t: .02, tA: -.1, duration: .08, ease: 'power4.in' }, .55);
+  tl.to(FX, { sq: -.07, duration: .06, ease: 'power2.out' }, .6);
+  tl.to(FX, { sq: 0, duration: .5, ease: 'elastic.out(1, .4)' }, .66);
+  tl.call(() => burst(tipScreen(1)), null, .62);
+}
+
+// chrome ball confetti: one instanced mesh, simple ballistic physics
+const CONF_N = 72;
+let conf = null;
+const cDummy = new THREE.Object3D();
+function ensureConfetti() {
+  if (conf || !mat) return conf;
+  const geo = new THREE.SphereGeometry(1, 18, 12);
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .12, envMap: mat.envMap, envMapIntensity: 1.4 });
+  const mesh = new THREE.InstancedMesh(geo, m, CONF_N);
+  mesh.frustumCulled = false; mesh.visible = false;
+  const tint = [0xf4f4f8, 0xf4f4f8, 0xf4f4f8, 0xffb08a, 0xffd36e, 0x8ab4ff];
+  const col = new THREE.Color();
+  for (let k = 0; k < CONF_N; k++) mesh.setColorAt(k, col.set(tint[k % tint.length]));
+  scene.add(mesh);
+  conf = { mesh, t: 0, live: false, p: new Float32Array(CONF_N * 3), v: new Float32Array(CONF_N * 3), r: new Float32Array(CONF_N), d: new Float32Array(CONF_N) };
+  return conf;
+}
+function burst([px, py]) {
+  if (!ensureConfetti()) return;
+  const [wx, wy] = toWorld(px, py);
+  const u = VIS_H / H; // world units per css px
+  for (let k = 0; k < CONF_N; k++) {
+    const a = Math.random() * Math.PI * 2, s = (180 + Math.random() * 520) * u;
+    conf.p[k * 3] = wx; conf.p[k * 3 + 1] = wy; conf.p[k * 3 + 2] = (Math.random() - .5) * .4;
+    conf.v[k * 3] = Math.cos(a) * s; conf.v[k * 3 + 1] = Math.abs(Math.sin(a)) * s * 1.1 + 220 * u; conf.v[k * 3 + 2] = (Math.random() - .5) * s;
+    conf.r[k] = (3 + Math.random() * 6) * u;
+    conf.d[k] = Math.random() * .25;
+  }
+  conf.t = 0; conf.live = true; conf.mesh.visible = true;
+}
+function stepConfetti(dt) {
+  if (!conf || !conf.live) return;
+  conf.t += dt;
+  const u = VIS_H / H, g = 1500 * u, life = 1.9;
+  for (let k = 0; k < CONF_N; k++) {
+    const i = k * 3;
+    conf.v[i + 1] -= g * dt;
+    const drag = Math.exp(-dt * 1.2);
+    conf.v[i] *= drag; conf.v[i + 2] *= drag;
+    conf.p[i] += conf.v[i] * dt; conf.p[i + 1] += conf.v[i + 1] * dt; conf.p[i + 2] += conf.v[i + 2] * dt;
+    const fade = clamp((life - conf.t - conf.d[k]) / .45, 0, 1);
+    cDummy.position.set(conf.p[i], conf.p[i + 1], conf.p[i + 2]);
+    cDummy.scale.setScalar(conf.r[k] * fade + 1e-5);
+    cDummy.updateMatrix();
+    conf.mesh.setMatrixAt(k, cDummy.matrix);
+  }
+  conf.mesh.instanceMatrix.needsUpdate = true;
+  if (conf.t > life + .3) { conf.live = false; conf.mesh.visible = false; }
+}
+
+// hand finishes: the visitor can recolour the chrome
+const FINISHES = [
+  { id: 'chrome', name: 'Chrome', color: 0xf2f2f5, rough: .16, irid: .85, ring: 0xff5b2e },
+  { id: 'gold', name: 'Gold', color: 0xffc969, rough: .2, irid: .25, ring: 0xffb347 },
+  { id: 'rose', name: 'Rose gold', color: 0xf7b19c, rough: .18, irid: .45, ring: 0xff6ec7 },
+  { id: 'obsidian', name: 'Obsidian', color: 0x4a4a55, rough: .1, irid: 1, ring: 0x8ab4ff },
+];
+let finishIdx = 0;
+const finishBtn = $('.finish');
+function setFinish(i) {
+  finishIdx = (i + FINISHES.length) % FINISHES.length;
+  const f = FINISHES[finishIdx], next = FINISHES[(finishIdx + 1) % FINISHES.length];
+  if (finishBtn) {
+    finishBtn.dataset.finish = f.id;
+    finishBtn.querySelector('.finish-name').textContent = f.name;
+    finishBtn.setAttribute('aria-label', `Hand finish: ${f.name}. Switch to ${next.name}.`);
+  }
+  if (!mat) return;
+  const c = new THREE.Color(f.color), r = new THREE.Color(f.ring), ring = mat.userData.uniforms.uRing.value;
+  if (reduce) {
+    mat.color.copy(c); ring.copy(r); mat.roughness = f.rough; mat.iridescence = f.irid;
+    return;
+  }
+  gsap.to(mat.color, { r: c.r, g: c.g, b: c.b, duration: .6, ease: 'power2.out' });
+  gsap.to(ring, { r: r.r, g: r.g, b: r.b, duration: .6, ease: 'power2.out' });
+  gsap.to(mat, { roughness: f.rough, iridescence: f.irid, duration: .6, ease: 'power2.out' });
+  if (handVisible()) {
+    gsap.fromTo(FX, { spin: 0 }, { spin: Math.PI * 2, duration: .9, ease: 'power3.inOut', overwrite: 'auto', onComplete: () => { FX.spin = 0; } });
+  }
+}
+if (finishBtn) finishBtn.addEventListener('click', () => setFinish(finishIdx + 1));
+
+// toast
+const toastEl = $('.toast');
+let toastT = 0;
+function hideToast() { if (toastEl) toastEl.classList.remove('show'); clearTimeout(toastT); }
+function showToast(msg) {
+  if (!toastEl) return;
+  toastEl.querySelector('.toast-msg').textContent = msg;
+  toastEl.hidden = false;
+  requestAnimationFrame(() => toastEl.classList.add('show'));
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 4200);
+}
+if (toastEl) toastEl.querySelector('.toast-x').addEventListener('click', hideToast);
+
+function easterEgg(msg) { snap(); showToast(msg); }
+
+// typing "jarvis" or the Konami code
+const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+let keys = [];
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { hideToast(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || !e.key) return;
+  if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+  keys.push(e.key.toLowerCase()); keys = keys.slice(-10);
+  if (keys.slice(-6).join('') === 'jarvis') { keys = []; easterEgg('Jarvis is listening… just kidding.'); }
+  else if (keys.join(',') === KONAMI.join(',')) { keys = []; easterEgg('Up, up, down, down. Cheat code accepted.'); }
+});
+
+// click or tap the hand for a high-five; three in a row unlocks the snap
+const hintEls = $$('.hint [data-hint]');
+const hintText = hintEls.map((el) => el.textContent);
+let fives = 0, fiveT = 0, hintT = 0;
+function setHint(txt) {
+  hintEls.forEach((el, k) => { el.textContent = txt == null ? hintText[k] : txt; });
+}
+function nearHand(x, y) {
+  if (!handVisible() || !st.handPx) return false;
+  const [hx, hy, s] = st.handPx;
+  return Math.hypot(x - hx, (y - hy) * .8) < s * 1.05;
+}
+addEventListener('pointerdown', (e) => {
+  if (e.button > 0 || e.target.closest('a, button, input, label, summary')) return;
+  if (!nearHand(e.clientX, e.clientY)) return;
+  highFive();
+  if (!reduce) {
+    const r = document.createElement('i');
+    r.className = 'hf-ring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+    document.body.appendChild(r); setTimeout(() => r.remove(), 700);
+  }
+  const now = performance.now();
+  fives = now - fiveT < 2200 ? fives + 1 : 1; fiveT = now;
+  clearTimeout(hintT);
+  if (fives >= 3) { fives = 0; setHint('Nice.'); setTimeout(() => easterEgg('Three high-fives. We are friends now.'), 380); }
+  else setHint(fives === 1 ? 'Up top. Two more.' : 'One more.');
+  hintT = setTimeout(() => setHint(null), 3200);
+}, { passive: true });
+if (!coarse) addEventListener('pointermove', (e) => {
+  document.body.classList.toggle('near-hand', !e.target.closest('a, button') && nearHand(e.clientX, e.clientY));
+}, { passive: true });
+
+// tapping the resume download also earns a thumbs-up (touch has no hover)
+$$(THUMB_SEL).forEach((a) => a.addEventListener('click', () => {
+  if (!hand) return;
+  busyFor(1300);
+  tweenTo({ ...FINGER.thumbs, ...THUMBS_O, sc: STAGE_POSE().o.sc }, .45, 'back.out(1.6)');
+}));
+
+// numbers count up once, when they scroll into view
+function countUp(el) {
+  const final = el.dataset.final;
+  const m = final.match(/^([^\d]*)([\d,]+)(.*)$/);
+  if (!m) return;
+  const target = +m[2].replace(/,/g, ''), comma = m[2].includes(',');
+  const fmt = (n) => m[1] + (comma ? n.toLocaleString('en-US') : String(n)) + m[3];
+  const t0 = performance.now(), dur = 1500;
+  const tick = (now) => {
+    const t = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - t, 4);
+    el.textContent = fmt(Math.round(target * e));
+    if (t < 1) requestAnimationFrame(tick); else el.textContent = final;
+  };
+  requestAnimationFrame(tick);
+}
+const countEls = $$('[data-count]');
+countEls.forEach((el) => { el.dataset.final = el.textContent.trim(); });
+if (!reduce && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target); countUp(en.target);
+  }), { threshold: .6 });
+  countEls.forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it
+    el.textContent = el.dataset.final.replace(/[\d,]+/, '0');
+    io.observe(el);
+  });
+  addEventListener('beforeprint', () => countEls.forEach((el) => { el.textContent = el.dataset.final; }));
+}
+
+// project cards tilt toward the cursor, with a chrome sheen (mouse only)
+if (!reduce) $$('.card').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--ty', ((x - .5) * 6).toFixed(2) + 'deg');
+    c.style.setProperty('--tx', ((.5 - y) * 5).toFixed(2) + 'deg');
+    c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    c.classList.add('tilt');
+  });
+  c.addEventListener('pointerleave', () => { c.classList.remove('tilt'); c.style.setProperty('--tx', '0deg'); c.style.setProperty('--ty', '0deg'); });
+});
 
 // =============== boot ===============
 function boot() {
@@ -464,4 +722,4 @@ function boot() {
 boot();
 
 // debug hook for capture scripts
-window.__hand = { P, st, tweenTo, wave, FINGER, get lenis() { return lenis; } };
+window.__hand = { P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };

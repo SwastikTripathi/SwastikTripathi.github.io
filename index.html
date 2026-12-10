@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource-variable/inter-tight/wght.css">
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource-variable/jetbrains-mono/wght.css">
-<link rel="stylesheet" href="css-20261210/style.css">
-<link rel="stylesheet" href="css-20261210/print.css" media="print">
+<link rel="stylesheet" href="css-20261210b/style.css">
+<link rel="stylesheet" href="css-20261210b/print.css" media="print">
 <script type="importmap">
 {"imports":{
   "three":"./_shared/node_modules/three/build/three.module.js",
@@ -47,7 +47,10 @@
     <a href="#skills" data-point>Skills</a>
     <a href="#contact" data-point>Contact</a>
   </nav>
-  <a class="pill mono" href="assets/swastik-tripathi-resume.pdf" download data-point>Resume PDF</a>
+  <div class="nav-end">
+    <button class="finish mono" type="button" data-finish="chrome" aria-label="Hand finish: Chrome. Switch to Gold." data-point><i class="finish-dot" aria-hidden="true"></i><span class="finish-name">Chrome</span></button>
+    <a class="pill mono" href="assets/swastik-tripathi-resume.pdf" download data-point>Resume PDF</a>
+  </div>
 </header>
 
 <main id="main">
@@ -56,7 +59,7 @@
     <div class="hero-top mono">
       <span>Resume, 2026</span>
       <span class="loc">Bengaluru, India</span>
-      <span class="hint">Move. The hand follows.</span>
+      <span class="hint"><span class="h-fine" data-hint>Move. The hand follows. High-five it.</span><span class="h-touch" data-hint>Tap the hand for a high-five.</span></span>
     </div>
     <h1 id="hero-name" class="hero-name"><span class="l1">Swastik</span><span class="l2">Tripathi</span></h1>
     <div class="stage hero-stage" data-stage="hero"></div>
@@ -205,9 +208,9 @@
       <p class="kicker mono"><span>03</span> Open source</p>
       <h2 id="o-h" class="h2 oss-h">and looooots of open source contributions</h2>
       <div class="oss-stats">
-        <div><b>281</b><span>pull requests merged</span></div>
-        <div><b>45</b><span>projects with merged work</span></div>
-        <div><b>111</b><span>repositories contributed to</span></div>
+        <div><b data-count>281</b><span>pull requests merged</span></div>
+        <div><b data-count>45</b><span>projects with merged work</span></div>
+        <div><b data-count>111</b><span>repositories contributed to</span></div>
       </div>
       <ul class="oss-list">
         <li><a class="oss-row" href="https://github.com/raycast/extensions" target="_blank" rel="noopener"><span class="t">raycast/extensions</span><span class="w">65 merged</span></a></li>
@@ -231,6 +234,17 @@
     <div class="sk-main">
       <p class="kicker mono"><span>04</span> Skills and education</p>
       <h2 id="sk-h" class="h2">What I<br><em>bring.</em></h2>
+      <div class="nums">
+        <p class="nums-k mono">By the numbers</p>
+        <ul>
+          <li><b data-count>500+</b><span>raters in the Cicada network</span></li>
+          <li><b data-count>120+</b><span>person team led at Turing</span></li>
+          <li><b data-count>20+</b><span>parallel client engagements at PwC</span></li>
+          <li><b data-count>16,000+</b><span>roles scored for fit by Search Base</span></li>
+          <li><b data-count>1,350</b><span>GDG Kolkata members, up from 900</span></li>
+          <li><b data-count>50%</b><span>cut in data processing time at TrainerGoesOnline</span></li>
+        </ul>
+      </div>
       <dl class="sk-grid">
         <div><dt>AI products</dt><dd>Builds with LLMs and agents daily; trained and evaluated frontier models. Claude agents, LLM evaluation, FastAPI, Next.js.</dd></div>
         <div><dt>Growth and GTM</dt><dd>City launches, campaigns and social, run as experiments, not guesses.</dd></div>
@@ -291,6 +305,11 @@
   </footer>
 </main>
 
-<script type="module" src="js-20261210/main.js"></script>
+<div class="toast" role="status" aria-live="polite" hidden>
+  <i class="toast-dot" aria-hidden="true"></i><p class="toast-msg"></p>
+  <button class="toast-x" type="button" aria-label="Dismiss">&times;</button>
+</div>
+
+<script type="module" src="js-20261210b/main.js"></script>
 </body>
 </html>

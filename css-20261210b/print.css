@@ -83,3 +83,6 @@ a { text-decoration: none !important; }
 .oss-row .t { overflow-wrap: normal !important; }
 .kicker { break-after: avoid; }
 #open-source { break-before: page; }
+
+/* fun extras never print */
+.finish, .nav-end, .toast, .hf-ring, .nums, .hint { display: none !important; }
