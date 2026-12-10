@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Invoices · Muskaan Dental Studio · Slotwala</title>
+  <meta name="description" content="Concept admin screen for Slotwala, a made-up booking tool for clinics and salons. Demo data, invented names.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f9d58'/%3E%3Crect x='14' y='16' width='36' height='28' rx='8' fill='%23f4f2ec'/%3E%3Cpath d='M20 42l-4 10 12-8z' fill='%23f4f2ec'/%3E%3Crect x='21' y='24' width='22' height='4' rx='2' fill='%231f9d58'/%3E%3Crect x='21' y='32' width='14' height='4' rx='2' fill='%231f9d58'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/700.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="admin.html"><i aria-hidden="true"></i>Slotwala</a>
+    <div class="biz"><b>MD</b><div><span>Muskaan Dental Studio</span><small>Indiranagar, Bengaluru</small></div></div>
+    <nav class="nav" aria-label="Main">
+      <a href="admin.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings<span class="ct">148</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>Customers</a>
+      <a href="pipeline.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline<span class="ct">23</span></a>
+      <a href="invoices.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Invoices<span class="ct">6</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/></svg>Staff</a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <p class="side-foot"><span class="wa-dot"></span>WhatsApp connected</p>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><p class="crumb">GSTIN 29ABCDE1234F1Z5 (sample)</p><h1>GST invoices</h1></div>
+      <div class="actions">
+        <a class="btn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>GSTR-1 summary</a>
+        <a class="btn pri" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export for accountant</a>
+      </div>
+    </div>
+    <section class="kpis" aria-label="December so far">
+      <div class="card kpi"><p class="lab"><i></i>Invoiced, December</p><p class="val num">₹ 3.12<small>L</small></p><span class="delta up">146 bills</span></div>
+      <div class="card kpi"><p class="lab"><i style="background:#121212"></i>Taxable value</p><p class="val num">₹ 2.64<small>L</small></p><span class="sub" style="margin:0">before GST</span></div>
+      <div class="card kpi"><p class="lab"><i style="background:#2b5fb8"></i>GST collected</p><p class="val num">₹ 47,590</p><span class="sub" style="margin:0">CGST 9% + SGST 9%</span></div>
+      <div class="card kpi"><p class="lab"><i style="background:#b7791f"></i>Unpaid</p><p class="val num">₹ 14,600</p><span class="delta warn">9 bills</span></div>
+    </section>
+    <section class="card">
+      <div class="filters">
+        <span class="field search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Search invoice no. or name</span>
+        <span class="field">Period <b>1 to 10 Dec</b></span>
+        <span class="field">Status <b>All</b></span>
+        <span class="field">Payment <b>Any</b></span>
+        <span class="sp"></span>
+        <span class="field">Format <b>CSV for Tally</b></span>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Service</th><th class="r">Taxable</th><th class="r">GST 18%</th><th class="r">Total</th><th>Status</th><th>Paid via</th></tr></thead>
+        <tbody>
+<tr><td class="inv">MDS/25-26/0412</td><td class="muted">10 Dec</td><td><span class="who"><span class="av g">A</span>Ananya</span></td><td>Scaling and polishing</td><td class="r amt">₹ 1,017</td><td class="r gst">₹ 183</td><td class="r amt">₹ 1,200</td><td><span class="pill ok">Paid</span></td><td class="muted">UPI</td></tr>
+<tr><td class="inv">MDS/25-26/0411</td><td class="muted">10 Dec</td><td><span class="who"><span class="av a">R</span>Rohan</span></td><td>Root canal, sitting 2</td><td class="r amt">₹ 3,814</td><td class="r gst">₹ 686</td><td class="r amt">₹ 4,500</td><td><span class="pill ok">Paid</span></td><td class="muted">UPI</td></tr>
+<tr><td class="inv">MDS/25-26/0410</td><td class="muted">09 Dec</td><td><span class="who"><span class="av b">F</span>Farhan</span></td><td>Tooth-coloured filling</td><td class="r amt">₹ 1,525</td><td class="r gst">₹ 275</td><td class="r amt">₹ 1,800</td><td><span class="pill due">Unpaid</span></td><td class="muted">UPI link</td></tr>
+<tr><td class="inv">MDS/25-26/0409</td><td class="muted">09 Dec</td><td><span class="who"><span class="av ">K</span>Karan</span></td><td>Implant, stage 1</td><td class="r amt">₹ 27,119</td><td class="r gst">₹ 4,881</td><td class="r amt">₹ 32,000</td><td><span class="pill ok">Paid</span></td><td class="muted">Card</td></tr>
+<tr><td class="inv">MDS/25-26/0408</td><td class="muted">08 Dec</td><td><span class="who"><span class="av g">D</span>Divya</span></td><td>Root canal, sitting 1</td><td class="r amt">₹ 3,814</td><td class="r gst">₹ 686</td><td class="r amt">₹ 4,500</td><td><span class="pill ok">Paid</span></td><td class="muted">Cash</td></tr>
+<tr><td class="inv">MDS/25-26/0407</td><td class="muted">08 Dec</td><td><span class="who"><span class="av a">T</span>Tanvi</span></td><td>Aligner deposit</td><td class="r amt">₹ 16,949</td><td class="r gst">₹ 3,051</td><td class="r amt">₹ 20,000</td><td><span class="pill up">Part paid</span></td><td class="muted">UPI</td></tr>
+<tr><td class="inv">MDS/25-26/0406</td><td class="muted">07 Dec</td><td><span class="who"><span class="av b">M</span>Meera</span></td><td>Consultation</td><td class="r amt">₹ 424</td><td class="r gst">₹ 76</td><td class="r amt">₹ 500</td><td><span class="pill no">Cancelled</span></td><td class="muted">-</td></tr>
+<tr><td class="inv">MDS/25-26/0405</td><td class="muted">06 Dec</td><td><span class="who"><span class="av ">H</span>Harsh</span></td><td>Ceramic crown</td><td class="r amt">₹ 10,169</td><td class="r gst">₹ 1,831</td><td class="r amt">₹ 12,000</td><td><span class="pill ok">Paid</span></td><td class="muted">UPI</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl-foot"><span>Showing 8 of 146 invoices</span><span>Page total <b>₹ 76,500</b></span></div>
+    </section>
+  </main>
+</div>
+<a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+</body>
+</html>

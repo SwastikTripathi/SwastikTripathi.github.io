@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pipeline · Muskaan Dental Studio · Slotwala</title>
+  <meta name="description" content="Concept admin screen for Slotwala, a made-up booking tool for clinics and salons. Demo data, invented names.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f9d58'/%3E%3Crect x='14' y='16' width='36' height='28' rx='8' fill='%23f4f2ec'/%3E%3Cpath d='M20 42l-4 10 12-8z' fill='%23f4f2ec'/%3E%3Crect x='21' y='24' width='22' height='4' rx='2' fill='%231f9d58'/%3E%3Crect x='21' y='32' width='14' height='4' rx='2' fill='%231f9d58'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/700.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="admin.html"><i aria-hidden="true"></i>Slotwala</a>
+    <div class="biz"><b>MD</b><div><span>Muskaan Dental Studio</span><small>Indiranagar, Bengaluru</small></div></div>
+    <nav class="nav" aria-label="Main">
+      <a href="admin.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings<span class="ct">148</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>Customers</a>
+      <a href="pipeline.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline<span class="ct">23</span></a>
+      <a href="invoices.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>Invoices<span class="ct">6</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/></svg>Staff</a>
+      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <p class="side-foot"><span class="wa-dot"></span>WhatsApp connected</p>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><p class="crumb">Leads and follow-ups</p><h1>Pipeline</h1></div>
+      <div class="actions">
+        <div class="seg"><span class="on">All sources</span><span>WhatsApp</span><span>Google</span><span>Walk-in</span></div>
+        <a class="btn pri" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add lead</a>
+      </div>
+    </div>
+    <section class="card summary" aria-label="Summary">
+      <div><p class="lab">Open leads</p><p class="v num">15</p></div>
+      <div><p class="lab">Value in pipeline</p><p class="v num">₹ 2.22L</p></div>
+      <div><p class="lab">Enquiry to booked</p><p class="v num">41%</p></div>
+      <div><p class="lab">Waiting 4+ days</p><p class="v num" style="color:#c2410c">2</p></div>
+      <div><p class="lab">Where leads come from</p>
+        <div class="funnel"><i style="width:58%;background:#1f9d58"></i><i style="width:27%;background:#2b5fb8"></i><i style="width:15%;background:#c9c3b5"></i></div>
+        <div class="funnel-l"><span>WhatsApp 58%</span><span>Google 27%</span><span>Walk-in 15%</span></div></div>
+    </section>
+    <div class="board">
+      <section class="col" aria-label="New enquiry"><div class="col-h"><i style="background:#807a70"></i><b>New enquiry</b><span class="ct">4</span><span class="sum">₹ 87,200</span></div>
+        <div class="cards">
+        <article class="lead"><div class="lead-t"><span class="av g">N</span><b>Neha</b><span class="val">₹ 500</span></div><p>Wants Saturday check-up</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av a">A</span><b>Aditya</b><span class="val">₹ 85,000</span></div><p>Price for clear aligners</p><div class="lead-f"><span class="src gg">Google</span><span class="wait">1d waiting</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av b">P</span><b>Pooja</b><span class="val">₹ 500</span></div><p>Child's first visit</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av ">K</span><b>Kabir</b><span class="val">₹ 1,200</span></div><p>Sensitive teeth</p><div class="lead-f"><span class="src wi">Walk-in</span><span class="wait">2d waiting</span></div></article>
+        <a class="add" href="#">+ Add lead</a></div>
+      </section>
+      <section class="col" aria-label="Quoted"><div class="col-h"><i style="background:#b7791f"></i><b>Quoted</b><span class="ct">3</span><span class="sum">₹ 1,22,000</span></div>
+        <div class="cards">
+        <article class="lead"><div class="lead-t"><span class="av a">T</span><b>Tanvi</b><span class="val">₹ 92,000</span></div><p>Clear aligners, 12 months</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait late">4d waiting</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av b">H</span><b>Harsh</b><span class="val">₹ 24,000</span></div><p>Two crowns, ceramic</p><div class="lead-f"><span class="src gg">Google</span><span class="wait late">6d waiting</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av ">R</span><b>Ritu</b><span class="val">₹ 6,000</span></div><p>Teeth whitening</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">1d waiting</span></div></article>
+        <a class="add" href="#">+ Add lead</a></div>
+      </section>
+      <section class="col" aria-label="Booked"><div class="col-h"><i style="background:#2b5fb8"></i><b>Booked</b><span class="ct">3</span><span class="sum">₹ 7,300</span></div>
+        <div class="cards">
+        <article class="lead"><div class="lead-t"><span class="av b">I</span><b>Ishita</b><span class="val">₹ 800</span></div><p>Braces review</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av ">V</span><b>Vikram</b><span class="val">₹ 6,000</span></div><p>Teeth whitening</p><div class="lead-f"><span class="src gg">Google</span><span class="wait">Today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av g">S</span><b>Sana</b><span class="val">₹ 500</span></div><p>Consultation</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Today</span></div></article>
+        <a class="add" href="#">+ Add lead</a></div>
+      </section>
+      <section class="col" aria-label="Visited"><div class="col-h"><i style="background:#1f9d58"></i><b>Visited</b><span class="ct">2</span><span class="sum">₹ 6,300</span></div>
+        <div class="cards">
+        <article class="lead"><div class="lead-t"><span class="av ">F</span><b>Farhan</b><span class="val">₹ 1,800</span></div><p>Tooth-coloured filling</p><div class="lead-f"><span class="src wi">Walk-in</span><span class="wait">2d waiting</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av g">D</span><b>Divya</b><span class="val">₹ 4,500</span></div><p>Root canal, sitting 1</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">1d waiting</span></div></article>
+        <a class="add" href="#">+ Add lead</a></div>
+      </section>
+      <section class="col" aria-label="Paid"><div class="col-h"><i style="background:#121212"></i><b>Paid</b><span class="ct">3</span><span class="sum">₹ 37,700</span></div>
+        <div class="cards">
+        <article class="lead"><div class="lead-t"><span class="av g">A</span><b>Ananya</b><span class="val">₹ 1,200</span></div><p>Scaling and polishing</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Paid today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av a">R</span><b>Rohan</b><span class="val">₹ 4,500</span></div><p>Root canal, sitting 2</p><div class="lead-f"><span class="src gg">Google</span><span class="wait">Paid today</span></div></article>
+        <article class="lead"><div class="lead-t"><span class="av b">K</span><b>Karan</b><span class="val">₹ 32,000</span></div><p>Implant, stage 1</p><div class="lead-f"><span class="src wa">WhatsApp</span><span class="wait">Paid today</span></div></article>
+        <a class="add" href="#">+ Add lead</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+<a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+</body>
+</html>

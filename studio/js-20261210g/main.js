@@ -106,10 +106,39 @@ const builtRow = (planId) => {
       <div class="mini-b"><span class="label">Concept site</span><a class="mini-t" href="${d.href}">${esc(d.brand)}</a><span class="mini-ty">${esc(d.type)}</span><button type="button" class="mini-get" data-get="${d.slug}" data-plan="${planId}">Get one like this</button></div>
     </li>`).join("")}</ul></div>`;
 };
+// Product screens per plan: what the thing itself looks like (T559). Captured into assets/plan-shots/.
+const PLAN_SHOTS = {
+  whatsapp: { phone: true, h: "What your customers see", shots: [
+    ["Books a slot", "Muskaan Dental Studio", "../demos/whatsapp-assistant/?c=booking"],
+    ["Answers prices", "Saaj Salon", "../demos/whatsapp-assistant/?c=prices"],
+    ["Reminds and follows up", "Koyla & Kesar", "../demos/whatsapp-assistant/?c=reminder"]] },
+  shop: { h: "What your shop looks like", shots: [
+    ["Shop landing page", "Kaavi skincare", "../demos/skincare-shop/"],
+    ["Category page", "Lattu Toy Works", "../demos/toy-shop/shop.html"],
+    ["Product page with basket", "Gulmohar & Co.", "../demos/florist-shop/product.html"]] },
+  portal: { h: "What your students see", shots: [
+    ["Course catalogue", "Deepa Study Circle", "../demos/coaching-centre/portal/catalogue.html"],
+    ["Lesson player", "Deepa Study Circle", "../demos/coaching-centre/portal/lesson.html"],
+    ["Student dashboard", "Deepa Study Circle", "../demos/coaching-centre/portal/dashboard.html"]] },
+  tool: { h: "What your team works in", shots: [
+    ["Bookings dashboard", "Slotwala", "../demos/saas/admin.html"],
+    ["Follow-up pipeline", "Slotwala", "../demos/saas/pipeline.html"],
+    ["GST invoices", "Slotwala", "../demos/saas/invoices.html"]] },
+};
+const shotsRow = (planId) => {
+  const s = PLAN_SHOTS[planId]; if (!s) return builtRow(planId);
+  const sites = builtLike(planId).filter((d) => planId !== "tool" || d.slug !== "saas");
+  return `<div class="pshots${s.phone ? " phones" : ""}"><p class="built-h">${esc(s.h)}:</p><ul class="ps-row">${s.shots.map(([cap, brand, href], i) => `
+    <li class="ps">
+      <a class="ps-pic" href="${href}" aria-label="Open the ${esc(cap.toLowerCase())} concept, ${esc(brand)}"><img src="assets/plan-shots/${planId}-${i + 1}.jpg" alt="${esc(cap)}, ${esc(brand)} concept" loading="lazy" width="${s.phone ? 780 : 1440}" height="${s.phone ? 1688 : 900}"></a>
+      <p class="ps-cap"><span class="label">Concept</span><a href="${href}">${esc(cap)}</a><small>${esc(brand)}</small></p>
+    </li>`).join("")}</ul>
+    ${sites.length ? `<p class="ps-sites"><span>Built like this:</span>${sites.map((d) => `<a href="${d.href}">${esc(d.brand)}</a>`).join("")}<button type="button" class="mini-get" data-get="${sites[0].slug}" data-plan="${planId}">Get one like this</button></p>` : ""}</div>`;
+};
 const ALL = [...PLANS, CUSTOM];
 $("#acc").innerHTML = ALL.map((p, i) => {
   const custom = p.id === "custom";
-  return `<li class="plate${i === 0 ? " open" : ""}${custom ? " custom" : ""}" data-plan="${p.id}">
+  return `<li class="plate${i === 0 ? " open" : ""}${custom ? " custom" : ""}${PLAN_SHOTS[p.id] ? " has-shots" : ""}" data-plan="${p.id}">
     <button type="button" class="plate-btn" aria-expanded="${i === 0}" aria-controls="pb-${p.id}"><span class="pl-n">${pad(i + 1)}</span><span class="pl-p">${custom ? "Quote" : amt(p.inr, p.usd)}</span><span class="pl-r">${esc(custom ? "After a free call" : p.ready)}</span><span class="pl-v">${esc(custom ? "Something else" : p.name)}</span></button>
     <div class="pb" id="pb-${p.id}">
       <div class="pb-l">
@@ -124,7 +153,7 @@ $("#acc").innerHTML = ALL.map((p, i) => {
           <button type="button" class="btn inv" data-choose="${p.id}">${custom ? "Tell me what you need" : "Choose this plan"} ${ARROW}</button>
         </div>
       </div>
-      <div class="pb-r">${custom ? `<div class="custom-note"><p>Dashboards, booking systems, staff apps, WhatsApp and payment automations: if it would bring you customers or save you hours, describe it and I'll scope it with you on a free call.</p></div>` : builtRow(p.id)}</div>
+      <div class="pb-r">${custom ? `<div class="custom-note"><p>Dashboards, booking systems, staff apps, WhatsApp and payment automations: if it would bring you customers or save you hours, describe it and I'll scope it with you on a free call.</p></div>` : shotsRow(p.id)}</div>
     </div>
   </li>`;
 }).join("");
@@ -168,7 +197,7 @@ $("#cases").innerHTML = PROOF.map((p) => `
       <dl class="case-meta"><dt>Role</dt><dd>${esc((META[p.id] || [])[0] || "Builder")}</dd><dt>Platform</dt><dd>${esc((META[p.id] || [])[1] || "")}</dd><dt>Built with</dt><dd>${esc(p.stack.join(", "))}</dd>${p.url ? `<dt>Live</dt><dd><a href="${p.url}" target="_blank" rel="noopener">${esc(host(p.url))}</a></dd>` : `<dt>Live</dt><dd>Private build, in daily use</dd>`}</dl>
     </div>
     <div class="case-body">
-      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=2" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1600" height="1040"></figure>
+      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=3" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1800" height="1170"></figure>
       <div class="case-cols">
         <div><h4>What I built</h4><p>${esc(p.blurb)}</p></div>
         <div class="you"><h4>What it means for you</h4><p>${esc(FOR_YOU[p.id] || "")}</p></div>
