@@ -656,3 +656,7 @@ html.comp-in .bars b{transform:none!important}
 .hero-peek figcaption > span{grid-area:1/1;opacity:0;transition:opacity 1.4s ease}
 .hero-peek figcaption > span.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.hp-scr img,.hero-peek figcaption > span{transition:none}}
+
+/* T569: yesterday's treatment, the image's own vignette, no CSS fade or crop */
+.shot{aspect-ratio:auto;-webkit-mask-image:none;mask-image:none;background:none;box-shadow:none}
+.shot img{height:auto;object-fit:contain;border-radius:14px}

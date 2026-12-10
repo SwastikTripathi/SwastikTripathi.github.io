@@ -197,7 +197,7 @@ $("#cases").innerHTML = PROOF.map((p) => `
       <dl class="case-meta"><dt>Role</dt><dd>${esc((META[p.id] || [])[0] || "Builder")}</dd><dt>Platform</dt><dd>${esc((META[p.id] || [])[1] || "")}</dd><dt>Built with</dt><dd>${esc(p.stack.join(", "))}</dd>${p.url ? `<dt>Live</dt><dd><a href="${p.url}" target="_blank" rel="noopener">${esc(host(p.url))}</a></dd>` : `<dt>Live</dt><dd>Private build, in daily use</dd>`}</dl>
     </div>
     <div class="case-body">
-      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=3" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1800" height="1170"></figure>
+      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=4" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1800" height="1125"></figure>
       <div class="case-cols">
         <div><h4>What I built</h4><p>${esc(p.blurb)}</p></div>
         <div class="you"><h4>What it means for you</h4><p>${esc(FOR_YOU[p.id] || "")}</p></div>
