@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource-variable/inter-tight/wght.css">
 <link rel="stylesheet" href="./_shared/node_modules/@fontsource-variable/jetbrains-mono/wght.css">
-<link rel="stylesheet" href="css-20261210h/style.css">
-<link rel="stylesheet" href="css-20261210h/print.css" media="print">
+<link rel="stylesheet" href="css-20261210i/style.css">
+<link rel="stylesheet" href="css-20261210i/print.css" media="print">
 <script type="importmap">
 {"imports":{
   "three":"./_shared/node_modules/three/build/three.module.js",
@@ -144,62 +144,137 @@
     <div class="w-left">
       <div class="w-sticky">
         <p class="kicker mono"><span>02</span> Projects</p>
-        <h2 id="w-h" class="h2">Things<br><em>I built.</em></h2>
-        <p class="w-note">Ventures and systems I founded or built end to end, mostly with AI at the core.</p>
+        <h2 id="w-h" class="h2">Pick a card.<br><em>Any card.</em></h2>
+        <p class="w-note">Six things I founded or built, mostly with AI at the core. The hand deals them; tap any card to turn it over for the full story.</p>
         <div class="stage w-stage" data-stage="work" data-m="peek"></div>
-        <button class="deal deal-side mono" type="button" data-deal aria-label="Deal the next project card"><span class="deal-card" aria-hidden="true"></span><span class="deal-txt"><span class="dm-fine" data-deal-msg="fine">Click the card in the hand. It deals the next project.</span><span class="dm-touch" data-deal-msg="touch">Tap the card to deal the next one.</span></span></button>
       </div>
     </div>
     <div class="w-grid">
-      <button class="deal deal-bar mono" type="button" data-deal aria-label="Deal the next project card"><span class="deal-card" aria-hidden="true"></span><span class="deal-txt"><span class="dm-fine" data-deal-msg="fine">Click the card. It deals the next project.</span><span class="dm-touch" data-deal-msg="touch">Tap the card to deal the next one.</span></span></button>
-      <p class="vh" aria-live="polite" data-deal-live></p>
       <article class="card" style="--c:#7CFFB2" data-point>
-        <div class="c-top"><span class="c-no">01</span><span>Venture · 2025 to now</span></div>
-        <h3 class="c-title">Cicada</h3>
-        <p class="c-tag">Human evaluation for AI.</p>
-        <p class="c-blurb">A platform where AI teams get their models judged by trained people. Raters, rubrics, quality checks and payouts in one place, with a network of 500+ raters.</p>
-        <ul class="c-stack"><li>Founder &amp; CEO</li><li>FastAPI</li><li>Next.js</li><li>Postgres</li></ul>
-        <a class="c-link" href="https://cicadaevals.com" target="_blank" rel="noopener">cicadaevals.com &#8599;</a>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Cicada: Human evaluation for AI. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">01</span><span>Venture</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">01</span>
+            <span class="c-title">Cicada</span>
+            <span class="c-tag">Human evaluation for AI.</span>
+            <span class="c-meta"><span>Founder &amp; CEO</span><span>2025 to now</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">01</span><span>Cicada</span></div>
+            <p class="c-blurb">A platform where AI teams get their models judged by trained people. Raters, rubrics, quality checks and payouts in one place, with a network of 500+ raters.</p>
+            <ul class="c-stack"><li>Founder &amp; CEO</li><li>FastAPI</li><li>Next.js</li><li>Postgres</li></ul>
+            <div class="c-foot">
+              <a class="c-link" href="https://cicadaevals.com" target="_blank" rel="noopener">cicadaevals.com &#8599;</a>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="card" style="--c:#FFD36E" data-point>
-        <div class="c-top"><span class="c-no">02</span><span>Venture · 2026</span></div>
-        <h3 class="c-title">Lightstick</h3>
-        <p class="c-tag">Every review, post and mention about a brand, in one inbox.</p>
-        <p class="c-blurb">Social listening and customer care for consumer brands. Pulls reviews, social posts and news into one queue, drafts on-brand replies with AI, and only shows real data.</p>
-        <ul class="c-stack"><li>Founder</li><li>TypeScript</li><li>Next.js</li><li>LLMs</li></ul>
-        <a class="c-link" href="https://getlightstick.com" target="_blank" rel="noopener">getlightstick.com &#8599;</a>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Lightstick: Every review, post and mention about a brand, in one inbox. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">02</span><span>Venture</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">02</span>
+            <span class="c-title">Lightstick</span>
+            <span class="c-tag">Every review, post and mention about a brand, in one inbox.</span>
+            <span class="c-meta"><span>Founder</span><span>2026</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">02</span><span>Lightstick</span></div>
+            <p class="c-blurb">Social listening and customer care for consumer brands. Pulls reviews, social posts and news into one queue, drafts on-brand replies with AI, and only shows real data.</p>
+            <ul class="c-stack"><li>Founder</li><li>TypeScript</li><li>Next.js</li><li>LLMs</li></ul>
+            <div class="c-foot">
+              <a class="c-link" href="https://getlightstick.com" target="_blank" rel="noopener">getlightstick.com &#8599;</a>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="card" style="--c:#8AB4FF" data-point>
-        <div class="c-top"><span class="c-no">03</span><span>System · 2026</span></div>
-        <h3 class="c-title">Jarvis</h3>
-        <p class="c-tag">A personal chief of staff made of AI agents.</p>
-        <p class="c-blurb">One assistant that runs a dozen specialised agents: job search, freelance studio, open source, content, inbox. Tasks, approvals and reports flow through it over WhatsApp, voice, mail and a web hub.</p>
-        <ul class="c-stack"><li>TypeScript</li><li>Claude agents</li><li>launchd</li></ul>
-        <span class="c-link c-private">Private build</span>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Jarvis: A personal chief of staff made of AI agents. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">03</span><span>System</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">03</span>
+            <span class="c-title">Jarvis</span>
+            <span class="c-tag">A personal chief of staff made of AI agents.</span>
+            <span class="c-meta"><span>Private build</span><span>2026</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">03</span><span>Jarvis</span></div>
+            <p class="c-blurb">One assistant that runs a dozen specialised agents: job search, freelance studio, open source, content, inbox. Tasks, approvals and reports flow through it over WhatsApp, voice, mail and a web hub.</p>
+            <ul class="c-stack"><li>TypeScript</li><li>Claude agents</li><li>launchd</li></ul>
+            <div class="c-foot">
+              <span class="c-private">Private build</span>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="card" style="--c:#FF8A6E" data-point>
-        <div class="c-top"><span class="c-no">04</span><span>System · 2026</span></div>
-        <h3 class="c-title">Search Base</h3>
-        <p class="c-tag">An autonomous job-search engine.</p>
-        <p class="c-blurb">Finds roles across dozens of boards, scores 16,000+ of them for fit, tailors every resume and cover letter, and applies, while leaving tests, interviews and anything not yet approved to me.</p>
-        <ul class="c-stack"><li>Python</li><li>Playwright</li><li>SQLite</li><li>LLMs</li></ul>
-        <span class="c-link c-private">Private build</span>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Search Base: An autonomous job-search engine. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">04</span><span>System</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">04</span>
+            <span class="c-title">Search Base</span>
+            <span class="c-tag">An autonomous job-search engine.</span>
+            <span class="c-meta"><span>Private build</span><span>2026</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">04</span><span>Search Base</span></div>
+            <p class="c-blurb">Finds roles across dozens of boards, scores 16,000+ of them for fit, tailors every resume and cover letter, and applies, while leaving tests, interviews and anything not yet approved to me.</p>
+            <ul class="c-stack"><li>Python</li><li>Playwright</li><li>SQLite</li><li>LLMs</li></ul>
+            <div class="c-foot">
+              <span class="c-private">Private build</span>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="card" style="--c:#6EF0FF" data-point>
-        <div class="c-top"><span class="c-no">05</span><span>App · 2026</span></div>
-        <h3 class="c-title">Split</h3>
-        <p class="c-tag">Group expenses without the awkward maths.</p>
-        <p class="c-blurb">A group expense app for trips and flatmates, on Android and iPhone, synced in real time.</p>
-        <ul class="c-stack"><li>Supabase</li><li>PWA</li><li>Android</li></ul>
-        <span class="c-link c-private">Private build</span>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Split: Group expenses without the awkward maths. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">05</span><span>App</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">05</span>
+            <span class="c-title">Split</span>
+            <span class="c-tag">Group expenses without the awkward maths.</span>
+            <span class="c-meta"><span>Private build</span><span>2026</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">05</span><span>Split</span></div>
+            <p class="c-blurb">A group expense app for trips and flatmates, on Android and iPhone, synced in real time.</p>
+            <ul class="c-stack"><li>Supabase</li><li>PWA</li><li>Android</li></ul>
+            <div class="c-foot">
+              <span class="c-private">Private build</span>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="card" style="--c:#FF6EC7" data-point>
-        <div class="c-top"><span class="c-no">06</span><span>Venture · 2026</span></div>
-        <h3 class="c-title">Studio</h3>
-        <p class="c-tag">Websites, apps and AI assistants for small businesses.</p>
-        <p class="c-blurb">A small digital studio: shops, dashboards, internal tools and WhatsApp assistants, shipped fast.</p>
-        <ul class="c-stack"><li>Founder</li><li>Next.js</li><li>Automation</li><li>AI</li></ul>
-        <a class="c-link" href="./studio/">See the studio &#8599;</a>
+        <div class="card-inner">
+          <button class="face front" type="button" aria-label="Studio: Websites, apps and AI assistants for small businesses. Turn over for the full story.">
+            <span class="c-top"><span class="c-no">06</span><span>Venture</span></span>
+            <span class="c-pip" aria-hidden="true"></span>
+            <span class="c-num" aria-hidden="true">06</span>
+            <span class="c-title">Studio</span>
+            <span class="c-tag">Websites, apps and AI assistants for small businesses.</span>
+            <span class="c-meta"><span>Founder</span><span>2026</span></span>
+          </button>
+          <div class="face back" inert>
+            <div class="c-top"><span class="c-no">06</span><span>Studio</span></div>
+            <p class="c-blurb">A small digital studio: shops, dashboards, internal tools and WhatsApp assistants, shipped fast.</p>
+            <ul class="c-stack"><li>Founder</li><li>Next.js</li><li>Automation</li><li>AI</li></ul>
+            <div class="c-foot">
+              <a class="c-link" href="./studio/">See the studio &#8599;</a>
+              <button class="c-turn" type="button">Turn back</button>
+            </div>
+          </div>
+        </div>
       </article>
       <p class="also">I also build for businesses: websites, apps and AI assistants. <a href="./studio/" data-point>Visit the studio</a></p>
     </div>
@@ -313,6 +388,6 @@
   <button class="toast-x" type="button" aria-label="Dismiss">&times;</button>
 </div>
 
-<script type="module" src="js-20261210h/main.js"></script>
+<script type="module" src="js-20261210i/main.js"></script>
 </body>
 </html>

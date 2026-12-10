@@ -88,3 +88,14 @@ a { text-decoration: none !important; }
 .finish, .nav-end, .toast, .hf-ring, .nums, .hint { display: none !important; }
 /* card dealing: on-screen only */
 .deal, .deal-ghost, [data-deal-live] { display: none !important; }
+/* pick-a-card deck prints as a plain list */
+.card { aspect-ratio: auto !important; min-height: 0 !important; perspective: none !important; }
+.card-inner, .card .face { position: static !important; transform: none !important; inset: auto !important; display: block !important; border: 0 !important; padding: 0 !important; background: none !important; overflow: visible !important; text-align: left !important; width: auto !important; }
+.card .front .c-top, .c-pip, .c-num, .c-meta, .back .c-top, .c-turn, .c-foot .c-private { display: none !important; }
+.card .front .c-title, .card .front .c-tag { display: inline !important; }
+.card .front .c-title { text-transform: none !important; }
+.card .front .c-tag { font-style: normal !important; }
+.c-foot { display: block !important; margin: 0 !important; }
+.card .c-link { background: none !important; padding: 1pt 0 0 !important; text-transform: none !important; font-weight: 400 !important; letter-spacing: 0 !important; font-family: inherit !important; }
+.card .cover { display: none !important; }
+.card .card-inner { visibility: visible !important; }
