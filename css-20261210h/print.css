@@ -86,3 +86,5 @@ a { text-decoration: none !important; }
 
 /* fun extras never print */
 .finish, .nav-end, .toast, .hf-ring, .nums, .hint { display: none !important; }
+/* card dealing: on-screen only */
+.deal, .deal-ghost, [data-deal-live] { display: none !important; }

@@ -84,7 +84,8 @@ const FX = { sq: 0, pop: 1, spin: 0 };
 
 // =============== the hand ===============
 let hand = null, mat = null, group = null, deck = null, deckTex = null, deckS = 0;
-function makeCoverTexture() {
+let coverURL = '';
+function drawCover() {
   const c = document.createElement('canvas'); c.width = 300; c.height = 430;
   const g = c.getContext('2d');
   g.fillStyle = '#141210'; g.fillRect(0, 0, 300, 430);
@@ -96,6 +97,15 @@ function makeCoverTexture() {
   g.restore();
   g.strokeStyle = '#141210'; g.lineWidth = 34; g.strokeRect(0, 0, 300, 430);
   g.strokeStyle = 'rgba(240,235,226,.45)'; g.lineWidth = 2; g.strokeRect(20, 20, 260, 390);
+  return c;
+}
+function paintCover() {
+  // the same ST card back, for the phone's mini deck and the card in flight
+  try { coverURL = drawCover().toDataURL('image/png'); } catch (e) { return; }
+  $$('.deal-card, .deal-ghost').forEach((el) => { el.style.backgroundImage = `url(${coverURL})`; });
+}
+function makeCoverTexture() {
+  const c = drawCover();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -172,7 +182,7 @@ function applyPose(time, amp) {
 const st = {
   stage: null, stageEl: null, pointEl: null, pointUntil: 0, hoverEl: null, cursor: null, touching: false,
   pos: new THREE.Vector2(0, 0), vel: new THREE.Vector2(), aim: 0, pitch: 0, count: 1, lastWave: -10, booted: false,
-  busyUntil: 0,
+  busyUntil: 0, deckHover: false, dealing: false, grip: 0,
 };
 let poseMode = '';
 function tweenTo(obj, dur = .7, ease = 'power3.inOut') {
@@ -423,7 +433,11 @@ function frame() {
   const drag = reduce ? 0 : 1;
   const lean = clamp(st.vel.x * .045, -.35, .35) * drag;
   const trail = clamp(-st.vel.y * .035, -.12, .12) * drag;
-  extra.i = trail; extra.m = trail * 1.1; extra.r = trail * 1.2; extra.p = trail * 1.3; extra.t = trail * .5;
+  // hovering the card: the fingers grip a little and the card tilts toward you
+  const gripT = st.deckHover && st.stage === 'work' && !st.dealing ? 1 : 0;
+  st.grip += (gripT - st.grip) * (1 - Math.exp(-dt * 10));
+  const gr = st.grip * .16;
+  extra.i = trail + gr; extra.m = trail * 1.1 + gr; extra.r = trail * 1.2 + gr; extra.p = trail * 1.3 + gr; extra.t = trail * .5 + gr * 1.2;
 
   group.position.set(st.pos.x, st.pos.y, 0);
   group.scale.set(scale * FX.pop * (1 + FX.sq), scale * FX.pop * (1 - FX.sq), scale * FX.pop);
@@ -434,9 +448,10 @@ function frame() {
   applyPose(time, reduce ? 0 : 1);
 
   mat.userData.uniforms.uTime.value = time;
-  const deckT = st.stage === 'work' && poseMode === 'stage' ? 1 : 0;
+  const deckT = st.stage === 'work' && (poseMode === 'stage' || st.dealing) ? 1 : 0;
   deckS += (deckT - deckS) * (1 - Math.exp(-dt * 7));
   deck.visible = deckS > .01; deck.scale.setScalar(Math.max(deckS, .001));
+  deck.rotation.set(-st.grip * .22, st.grip * .3, .12 + st.grip * .06);
   stepConfetti(dt);
   if (!(isMobile() && st.stageEl.dataset.m === 'peek')) composer.render();
 
@@ -607,6 +622,7 @@ function nearHand(x, y) {
 }
 addEventListener('pointerdown', (e) => {
   if (e.button > 0 || e.target.closest('a, button, input, label, summary')) return;
+  if (onDeck(e.clientX, e.clientY)) { deal(); return; }
   if (!nearHand(e.clientX, e.clientY)) return;
   highFive();
   if (!reduce) {
@@ -622,7 +638,9 @@ addEventListener('pointerdown', (e) => {
   hintT = setTimeout(() => setHint(null), 3200);
 }, { passive: true });
 if (!coarse) addEventListener('pointermove', (e) => {
-  document.body.classList.toggle('near-hand', !e.target.closest('a, button') && nearHand(e.clientX, e.clientY));
+  const free = !e.target.closest('a, button');
+  st.deckHover = free && onDeck(e.clientX, e.clientY);
+  document.body.classList.toggle('near-hand', free && (st.deckHover || nearHand(e.clientX, e.clientY)));
 }, { passive: true });
 
 // tapping the resume download also earns a thumbs-up (touch has no hover)
@@ -677,6 +695,179 @@ if (!reduce) $$('.card').forEach((c) => {
   c.addEventListener('pointerleave', () => { c.classList.remove('tilt'); c.style.setProperty('--tx', '0deg'); c.style.setProperty('--ty', '0deg'); });
 });
 
+// =============== the ST card deals the projects ===============
+const dealCards = $$('.w-grid .card');
+const dealMsgs = $$('[data-deal-msg]');
+const dealLive = $('[data-deal-live]');
+const navEl = $('.nav');
+let dealIdx = -1, dealBusy = false, ghost = null;
+const cornerV = new THREE.Vector3();
+const CORNERS = [[-.3, .43], [.3, .43], [.3, -.43], [-.3, -.43]];
+
+function setNavH() { if (navEl) document.documentElement.style.setProperty('--navh', Math.round(navEl.getBoundingClientRect().bottom + 8) + 'px'); }
+setNavH(); addEventListener('resize', setNavH);
+
+function deckHeld() { return handVisible() && st.stage === 'work' && deck && deckS > .5; }
+// the top card, projected to the screen: centre, size and tilt
+function deckRect() {
+  if (!deckHeld()) return null;
+  const top = deck.children[deck.children.length - 1];
+  top.updateWorldMatrix(true, false);
+  const p = CORNERS.map(([x, y]) => { cornerV.set(x, y, .01).applyMatrix4(top.matrixWorld).project(camera); return [(cornerV.x * .5 + .5) * W, (.5 - cornerV.y * .5) * H]; });
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const tx = (p[0][0] + p[1][0]) / 2, ty = (p[0][1] + p[1][1]) / 2, bx = (p[2][0] + p[3][0]) / 2, by = (p[2][1] + p[3][1]) / 2;
+  return {
+    x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys),
+    cx: (tx + bx) / 2, cy: (ty + by) / 2, w: Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), h: Math.hypot(tx - bx, ty - by),
+    ang: Math.atan2(tx - bx, by - ty) * 180 / Math.PI,
+  };
+}
+function onDeck(x, y) {
+  const r = deckRect();
+  if (!r) return false;
+  const pad = 16;
+  return (x > r.x0 - pad && x < r.x1 + pad && y > r.y0 - pad && y < r.y1 + pad) || nearHand(x, y);
+}
+
+function dealMsg(no, last) {
+  dealMsgs.forEach((el) => {
+    const touch = el.dataset.dealMsg === 'touch';
+    el.textContent = last
+      ? (touch ? 'Last card. Tap to start over.' : 'That was the last card. Click to deal from the top.')
+      : `Dealt ${no} of ${String(dealCards.length).padStart(2, '0')}. ` + (touch ? 'Tap again.' : 'Click the card for the next one.');
+  });
+}
+function markDealt(i) {
+  dealIdx = i;
+  const card = dealCards[i];
+  dealCards.forEach((c) => c.classList.toggle('dealt', c === card));
+  const no = (card.querySelector('.c-no') || {}).textContent || String(i + 1);
+  dealMsg(no, i === dealCards.length - 1);
+  if (dealLive) dealLive.textContent = `Dealt ${no}: ${(card.querySelector('.c-title') || {}).textContent || ''}.`;
+}
+
+function scrollToCard(card, instant) {
+  const r = card.getBoundingClientRect();
+  const bar = $('.deal-bar');
+  const barB = bar && bar.offsetParent ? Math.max(bar.getBoundingClientRect().bottom, navEl ? navEl.getBoundingClientRect().bottom : 0) : (navEl ? navEl.getBoundingClientRect().bottom : 0);
+  const topPad = Math.max(barB + 14, isMobile() ? 70 : 96), botPad = 18;
+  if (r.top >= topPad && r.bottom <= H - botPad) return Promise.resolve();
+  const room = H - topPad - botPad;
+  const off = r.height < room ? topPad + (room - r.height) / 2 : topPad;
+  const y = Math.max(0, scrollY + r.top - off);
+  if (instant) { if (lenis) lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y); return Promise.resolve(); }
+  return new Promise((res) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; removeEventListener('scrollend', fin); res(); };
+    if (lenis) lenis.scrollTo(y, { duration: 1.05, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: fin });
+    else { scrollTo({ top: y, behavior: 'smooth' }); addEventListener('scrollend', fin); }
+    setTimeout(fin, 1400);
+  });
+}
+
+// the hand winds up, then flicks the top card off the deck
+function handFlick() {
+  return new Promise((res) => {
+    st.dealing = true;
+    busyFor(1150);
+    const o = STAGES.work.o;
+    const tl = gsap.timeline({ onComplete: () => { st.dealing = false; } });
+    tl.to(P, { i: .3, m: .36, r: .42, p: .48, t: .46, tA: .38, rz: o.rz + .2, rx: o.rx + .08, duration: .2, ease: 'power2.out', overwrite: 'auto' }, 0);
+    tl.to(P, { i: .02, m: .06, r: .12, p: .18, t: .12, rz: o.rz - .3, rx: o.rx - .12, duration: .15, ease: 'power3.out' }, .2);
+    tl.to(FX, { sq: -.035, duration: .08, ease: 'power2.out' }, .2);
+    tl.to(FX, { sq: 0, duration: .5, ease: 'elastic.out(1, .45)' }, .28);
+    tl.call(() => res(deckRect()), null, .22);
+    tl.to(P, { ...FINGER.deck, ...o, duration: .65, ease: 'power2.inOut' }, .5);
+  });
+}
+function hideTopCard() {
+  if (!deck) return;
+  const top = deck.children[deck.children.length - 1];
+  top.visible = false;
+  setTimeout(() => { top.scale.setScalar(.001); top.visible = true; gsap.to(top.scale, { x: 1, y: 1, z: 1, duration: .4, ease: 'back.out(1.7)' }); }, 520);
+}
+function miniSource() {
+  const el = $$('.deal-card').find((m) => { const b = m.getBoundingClientRect(); return b.width > 0 && b.bottom > 0 && b.top < H; });
+  if (!el) return null;
+  el.animate([{ transform: 'none' }, { transform: 'translateY(-4px) rotate(-10deg)' }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  const b = el.getBoundingClientRect();
+  return { cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: b.width, h: b.height, ang: -8 };
+}
+
+function flyTo(src, card) {
+  const turn = 'perspective(1400px) rotateY(0deg)';
+  const away = card.animate([{ transform: turn }, { transform: 'perspective(1400px) rotateY(88deg)' }], { duration: 230, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+  if (!src) {
+    return new Promise((res) => { away.onfinish = () => { away.cancel(); land(card); res(); }; });
+  }
+  if (!ghost) { ghost = document.createElement('div'); ghost.className = 'deal-ghost'; ghost.setAttribute('aria-hidden', 'true'); if (coverURL) ghost.style.backgroundImage = `url(${coverURL})`; document.body.appendChild(ghost); }
+  const t = card.getBoundingClientRect();
+  const w = t.width, h = t.height;
+  ghost.style.width = w + 'px'; ghost.style.height = h + 'px'; ghost.style.display = 'block';
+  const sx0 = src.w / w, sy0 = src.h / h;
+  const x0 = src.cx - w / 2, y0 = src.cy - h / 2, x1 = t.left, y1 = t.top;
+  const mx = x0 + (x1 - x0) * .55, my = Math.min(y0, y1) + (y1 - y0) * .3 - Math.min(90, H * .1);
+  const tf = (x, y, r, ry, sx, sy) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) perspective(1400px) rotate(${r.toFixed(2)}deg) rotateY(${ry}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  const sm = .5;
+  const anim = ghost.animate([
+    { transform: tf(x0, y0, src.ang, 0, sx0, sy0), offset: 0 },
+    { transform: tf(mx, my, src.ang * .3 - 7, 0, sx0 + (1 - sx0) * sm, sy0 + (1 - sy0) * sm), offset: .55 },
+    { transform: tf(x1, y1, 0, 89, 1, 1), offset: 1 },
+  ], { duration: 680, easing: 'cubic-bezier(.33,.6,.3,1)', fill: 'forwards' });
+  return new Promise((res) => {
+    anim.onfinish = () => { ghost.style.display = 'none'; anim.cancel(); away.cancel(); land(card); res(); };
+  });
+}
+function land(card) {
+  card.animate([
+    { transform: 'perspective(1400px) rotateY(-88deg)' },
+    { transform: 'perspective(1400px) rotateY(4deg)', offset: .7 },
+    { transform: 'perspective(1400px) rotateY(0deg)' },
+  ], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' });
+}
+
+async function deal(auto) {
+  if (dealBusy || !dealCards.length) return;
+  dealBusy = true;
+  const i = (dealIdx + 1) % dealCards.length, card = dealCards[i];
+  try {
+    if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '-1');
+    if (reduce) {
+      // no flick, no flight: focus and highlight the next card, in place
+      if (!auto) await scrollToCard(card, true);
+      markDealt(i);
+      if (!auto) card.focus({ preventScroll: true });
+      return;
+    }
+    if (!auto) await scrollToCard(card);
+    let src = null;
+    if (deckHeld()) { src = await handFlick(); if (src) hideTopCard(); }
+    if (!src) src = miniSource();
+    markDealt(i);
+    await flyTo(src, card);
+  } finally { dealBusy = false; }
+}
+$$('[data-deal]').forEach((b) => b.addEventListener('click', () => deal()));
+
+// the first time the projects scroll into view, the hand deals card 01 by itself
+if (dealCards.length && 'IntersectionObserver' in window) {
+  const dio = new IntersectionObserver((ents) => {
+    if (!ents.some((en) => en.isIntersecting)) return;
+    dio.disconnect();
+    if (dealIdx >= 0) return;
+    if (reduce) { markDealt(0); return; }
+    // wait (briefly) for the hand to settle with the deck in its palm
+    const t0 = performance.now();
+    const wait = () => {
+      if (dealIdx >= 0) return;
+      const ready = !handVisible() || isMobile() || (deckHeld() && deckS > .92 && poseMode === 'stage');
+      if (ready || performance.now() - t0 > 3200) deal(true); else requestAnimationFrame(wait);
+    };
+    setTimeout(wait, isMobile() ? 250 : 350);
+  }, { threshold: .55 });
+  dio.observe(dealCards[0]);
+}
+
 // =============== boot ===============
 function boot() {
   const num = $('.loader-num');
@@ -696,7 +887,8 @@ function boot() {
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
     }
-    if (document.fonts) document.fonts.load('800 54px Syne').then(() => { if (deckTex) { const t = makeCoverTexture(); deckTex.image = t.image; deckTex.needsUpdate = true; } }).catch(() => {});
+    paintCover();
+    if (document.fonts) document.fonts.load('800 54px Syne').then(() => { paintCover(); if (deckTex) { const t = makeCoverTexture(); deckTex.image = t.image; deckTex.needsUpdate = true; } }).catch(() => {});
     $$('.nav a[href^="#"], .brand').forEach((a) => a.addEventListener('click', (e) => {
       const t = $(a.getAttribute('href')); if (!t) return;
       e.preventDefault();
@@ -722,4 +914,4 @@ function boot() {
 boot();
 
 // debug hook for capture scripts
-window.__hand = { P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
+window.__hand = { deal, deckRect, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
