@@ -1,0 +1,401 @@
+import { DEMOS, GROUPS, TRAILER, PROOF, OSS, AFTER_HERO } from "./data.js";
+import { PLANS, CUSTOM, CARE, PLANS_INTRO, LEAKS_INTRO, LEAKS, AUDIT, FAQ, FOR_YOU, EMAIL, LINKS, PLAN_PICKS, BIZ_TYPES, bizFor } from "./offer.js";
+import { mountBeforeAfter } from "./ba.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const reduced = root.classList.contains("reduced");
+const low = root.classList.contains("low");
+const plain = root.classList.contains("plain");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const ARROW = '<svg aria-hidden="true"><use href="#i-arrow"/></svg>';
+const planById = Object.fromEntries([...PLANS, CUSTOM].map((p) => [p.id, p]));
+const firstOf = (g) => DEMOS.find((d) => d.group === g);
+const demoBySlug = Object.fromEntries(DEMOS.map((d) => [d.slug, d]));
+const fakeUrl = (d) => d.brand.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "") + ".in";
+const go = (id) => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); };
+
+// ------------------------------------------------------------ currency (same rule as his site: India -> INR, else USD)
+let cur = null;
+try { cur = localStorage.getItem("cur"); } catch (e) { /* private mode */ }
+if (cur !== "inr" && cur !== "usd") {
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* ignore */ }
+  const langs = navigator.languages || [navigator.language || ""];
+  cur = /^Asia\/(Kolkata|Calcutta)$/.test(tz) || langs.some((l) => /-IN$/i.test(l || "")) ? "inr" : "usd";
+}
+function applyCur() {
+  $$("[data-inr]").forEach((e) => { const v = e.dataset[cur]; if (v) e.textContent = v; });
+  $$(".cur button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === cur)));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".cur button"); if (!b) return;
+  cur = b.dataset.c; try { localStorage.setItem("cur", cur); } catch (_) { /* ignore */ }
+  applyCur();
+});
+const money = (inr, usd) => `<b data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</b>`;
+const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</span>`;
+
+// ------------------------------------------------------------ hero: the 8 Dec hero, now opening onto the work (preview)
+// Desktop with motion: pin, dive through the headline, then the two scroll beats. Phones, reduced motion,
+// plain view and no GSAP: the static hero plus the .beat section under it.
+(function hero() {
+  const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  if (!gsap || !ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  root.classList.add("gs");
+  const mm = gsap.matchMedia();
+  mm.add({ desk: "(min-width:861px)", motion: "(prefers-reduced-motion: no-preference)" }, (c) => {
+    const { desk, motion } = c.conditions;
+    if (!(desk && motion) || plain) return;
+    root.classList.add("gs-hero");
+    const probe = document.getElementById("cut-probe");
+    const origin = () => {
+      try { const r = probe.getExtentOfChar(18); if (r.width > 0) return (r.x + r.width / 2) + " " + (r.y + r.height * 0.5); } catch (e) { /* not laid out yet */ }
+      const fs = Math.min(innerWidth * 0.134, innerHeight * 0.29); return (innerWidth * 0.021 + fs * 1.37) + " " + (innerHeight * 0.46 + fs * 0.55);
+    };
+    // film: drawn to a canvas so scrubbing is exact in every browser
+    const cv = document.getElementById("film"), cx = cv.getContext("2d"), N = 1, frames = new Array(N);
+    let shown = -1, want = 0;
+    function nearest(k) { for (let o = 0; o < N; o++) { if (frames[k - o] && frames[k - o].complete && frames[k - o].naturalWidth) return frames[k - o]; if (frames[k + o] && frames[k + o].complete && frames[k + o].naturalWidth) return frames[k + o]; } return null; }
+    function draw(k) {
+      want = k; const im = nearest(k); if (!im) return; if (k === shown && im === frames[k]) return; shown = k;
+      const cw = cv.width, ch = cv.height, s2 = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * s2, h = im.naturalHeight * s2;
+      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    }
+    function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; shown = -1; draw(want); }
+    const con = navigator.connection || {}, slow = !!con.saveData || /2g|3g/.test(con.effectiveType || ""), small = innerWidth < 760;
+    let ext = "avif";
+    const fname = () => "assets/hero/" + (small ? "p-hero-m" : "p-hero") + "." + ext;
+    function load() { const step = slow ? N : (small ? 3 : (ext === "avif" ? 1 : 2)); for (let k = 0; k < N; k += step) { if (frames[k]) continue; const im = new Image(); im.decoding = "async"; im.onload = () => { if (Math.abs(k - want) < 4) draw(want); }; im.src = fname(k); frames[k] = im; } }
+    (function first() { const im = new Image(); im.onload = () => { frames[0] = im; draw(want); }; im.onerror = () => { if (ext === "avif") { ext = "webp"; first(); } }; im.src = fname(0); })();
+    const slides = $$(".hw-s"), caps = $$(".hw-c"), hwN = document.getElementById("hwN");
+    let started = false; const start = () => { if (started) return; started = true; load(); slides.forEach((im) => { if (!im.src) im.src = im.dataset.src; }); };
+    addEventListener("scroll", start, { once: true, passive: true }); addEventListener("touchstart", start, { once: true, passive: true });
+    if (document.readyState === "complete") setTimeout(start, 1500); else addEventListener("load", () => setTimeout(start, 1500), { once: true });
+    addEventListener("resize", size); size();
+
+    gsap.from(".hero-top > *, .hero-foot > *", { y: 14, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: 0.25 });
+    gsap.from(".hero-strip li, .strip-cap", { y: 26, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.08, delay: 0.55 });
+    // fromTo, not from: with the vendored GSAP 3.12.5, invalidateOnRefresh re-reads a from() tween's end value
+    // after it was already rendered, so the beat lines stayed hidden (3.13 on the old page did not do this)
+    // the dive opens on the café, then the work rises into the window: four concept sites, scrubbed by scroll
+    const T = [0.8, 0.92, 1.04];
+    const tl = gsap.timeline({ defaults: { ease: "none" },
+      onUpdate() { const t = tl.time(); const n = 1 + T.filter((x) => t >= x + 0.035).length; if (hwN.textContent !== String(n)) hwN.textContent = n; },
+      scrollTrigger: { trigger: ".hero-pin", start: "top top", end: "+=400%", pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+    tl.to(".hero-top, .hero-foot, #strip", { autoAlpha: 0, y: -18, duration: 0.05 }, 0)
+      .to("#cut-line", { opacity: 0, duration: 0.06 }, 0)
+      .to("#cut-g", { scale: 64, svgOrigin: origin, ease: "power3.in", duration: 0.36 }, 0)
+      .to("#hero-zoom", { scale: 1, ease: "power2.inOut", duration: 0.26 }, 0.14)
+      .to("#cut-fill", { opacity: 0, duration: 0.1, ease: "power1.in" }, 0.26)
+      .to(".hero-dim", { opacity: 0.5, duration: 0.06 }, 0.34)
+      .set("#say1", { autoAlpha: 1 }, 0.36)
+      .fromTo("#say1 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.02, ease: "power3.out" }, 0.36)
+      .fromTo("#say1 .cap", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.4)
+      .to("#say1", { autoAlpha: 0, y: -24, duration: 0.05 }, 0.5)
+      .to(".hero-dim", { opacity: 0.3, duration: 0.08 }, 0.5)
+      .to("#scrim", { autoAlpha: 1, duration: 0.08 }, 0.5)
+      .set("#work", { autoAlpha: 1 }, 0.54)
+      .fromTo(".hw-frame", { y: () => innerHeight * 0.75, rotation: 2.5, autoAlpha: 0 }, { y: 0, rotation: 0, autoAlpha: 1, duration: 0.14, ease: "power3.out" }, 0.54)
+      .set("#say2", { autoAlpha: 1 }, 0.6)
+      .fromTo("#say2 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.06, ease: "power3.out" }, 0.6)
+      .fromTo("#say2 .after, #say2 .cap", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05, stagger: 0.02, ease: "power2.out" }, 0.7);
+    T.forEach((at, k) => {
+      tl.fromTo(slides[k + 1], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.07, ease: "power2.inOut" }, at)
+        .to(slides[k], { yPercent: -6, duration: 0.07, ease: "power2.inOut" }, at)
+        .to(caps[k], { autoAlpha: 0, y: -8, duration: 0.03 }, at)
+        .fromTo(caps[k + 1], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.04 }, at + 0.035);
+    });
+    tl.to({}, { duration: 0.08 });
+    return () => { root.classList.remove("gs-hero"); removeEventListener("resize", size); };
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
+
+// ------------------------------------------------------------ what I build: one concept build per kind of product, no prices
+{
+  const PICKS = [["website", "skin-clinic"], ["shop", "skincare-shop"], ["whatsapp", "dental-clinic"], ["portal", "coaching-centre"], ["tool", "saas"], ["website", "restaurant"]];
+  const bg = $("#buildGrid"); if (bg) bg.innerHTML = PICKS.map(([pid, slug]) => {
+    const d = demoBySlug[slug]; const p = planById[pid]; if (!d || !p) return "";
+    return `<li class="rv"><a href="${d.href}"><span class="b-pic"><img src="${d.thumb}" alt="${esc(d.brand)}, a concept site for a ${esc(d.type.toLowerCase())}" loading="lazy" width="960" height="600"></span><span class="b-kind">${esc(p.name)}</span><span class="b-name">${esc(d.brand)} <span class="label">Concept site</span></span><span class="b-pitch">${esc(d.pitch)}</span></a></li>`;
+  }).join("");
+}
+
+// ------------------------------------------------------------ leaks picker
+$("#leaksIntro").textContent = LEAKS_INTRO;
+$("#picker").innerHTML = LEAKS.map((k, i) => `<button type="button" data-k="${k.k}" aria-pressed="${i === 0}">${esc(k.label)}</button>`).join("");
+let leakNow = LEAKS[0];
+function showLeak(k, first) {
+  leakNow = k;
+  $$("#picker button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k.k)));
+  const list = $("#leakList"), fix = $("#fix");
+  list.innerHTML = k.l.map((t) => `<li>${esc(t)}</li>`).join("");
+  $("#fixPkg").textContent = k.p;
+  const fn = $("#fixNum"), ft = $("#fixTime");
+  fn.dataset.inr = k.n[0]; fn.dataset.usd = k.n[1]; ft.dataset.inr = k.t[0]; ft.dataset.usd = k.t[1];
+  applyCur();
+  const d = (k.k === "salon" && DEMOS.find((x) => /salon|spa/i.test(x.type))) || (k.k === "clinic" && demoBySlug["dental-clinic"]) || (k.k === "estate" && demoBySlug["interior-studio"]) || firstOf(k.group) || DEMOS[0];
+  const pic = $("#leakPic");
+  const swap = () => { $("#leakImg").src = d.thumb; $("#leakImg").alt = `${d.brand}, a concept site for a ${d.type.toLowerCase()}`; $("#leakUrl").textContent = fakeUrl(d); $("#leakCap").innerHTML = `<span class="label">Concept site</span> ${esc(d.brand)} · ${esc(d.type)}. <a class="link" href="${d.href}">Open it</a>`; pic.classList.remove("swapping"); };
+  if (first || reduced) swap(); else { pic.classList.add("swapping"); setTimeout(swap, 200); }
+  if (!first && !reduced) [list, fix].forEach((el) => { el.classList.remove("swap-in"); void el.offsetWidth; el.classList.add("swap-in"); });
+}
+$("#picker").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showLeak(LEAKS.find((k) => k.k === b.dataset.k)); });
+$("#fixPick").addEventListener("click", () => preset({ plan: leakNow.plan, type: leakNow.k }));
+showLeak(LEAKS[0], true);
+
+// ------------------------------------------------------------ before / after: two live heroes (see ba.js)
+{
+  const box = $("#ba"), handle = $("#baHandle");
+  mountBeforeAfter(box, AFTER_HERO);
+  let x = 50, dragging = false;
+  const set = (v) => { x = Math.max(2, Math.min(98, v)); box.style.setProperty("--x", x + "%"); handle.setAttribute("aria-valuenow", String(Math.round(x))); };
+  const at = (e) => { const r = box.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+  box.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".ba-handle")) return; dragging = true; try { box.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } at(e); });
+  box.addEventListener("pointermove", (e) => { if (dragging) at(e); });
+  const end = () => { dragging = false; };
+  box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  handle.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { set(x - 5); e.preventDefault(); } if (e.key === "ArrowRight") { set(x + 5); e.preventDefault(); } });
+  if (!reduced) new IntersectionObserver((es, o) => es.forEach((en) => { if (en.isIntersecting) { box.classList.add("hint"); o.disconnect(); } }), { threshold: 0.6 }).observe(box);
+}
+
+// ------------------------------------------------------------ plans: accordion (adapted from image-accordion/), each with "Built like this"
+$("#plansIntro").textContent = PLANS_INTRO;
+function builtLike(planId) {
+  const pick = [];
+  const add = (d) => { if (d && !pick.includes(d) && pick.length < 3) pick.push(d); };
+  (PLAN_PICKS[planId] || []).forEach((s) => add(demoBySlug[s]));
+  DEMOS.filter((d) => d.plans && d.plans[0] === planId).forEach(add); // best fits first
+  DEMOS.filter((d) => d.plans && d.plans.includes(planId)).forEach(add);
+  return pick;
+}
+const builtRow = (planId) => {
+  const ds = builtLike(planId); if (!ds.length) return "";
+  return `<div class="built"><p class="built-h">Built like this:</p><ul class="built-row">${ds.map((d) => `
+    <li class="mini">
+      <a class="mini-shot" href="${d.href}" aria-label="Open ${esc(d.brand)}, a concept site"><img src="${d.thumb}" alt="" loading="lazy" width="960" height="600"></a>
+      <div class="mini-b"><span class="label">Concept site</span><a class="mini-t" href="${d.href}">${esc(d.brand)}</a><span class="mini-ty">${esc(d.type)}</span><button type="button" class="mini-get" data-get="${d.slug}" data-plan="${planId}">Get one like this</button></div>
+    </li>`).join("")}</ul></div>`;
+};
+// Product screens per plan: what the thing itself looks like (T559). Captured into assets/plan-shots/.
+const PLAN_SHOTS = {
+  whatsapp: { phone: true, h: "What your customers see", shots: [
+    ["Books a slot", "Muskaan Dental Studio", "../demos/whatsapp-assistant/?c=booking"],
+    ["Answers prices", "Saaj Salon", "../demos/whatsapp-assistant/?c=prices"],
+    ["Reminds and follows up", "Koyla & Kesar", "../demos/whatsapp-assistant/?c=reminder"]] },
+  shop: { h: "What your shop looks like", shots: [
+    ["Shop landing page", "Kaavi skincare", "../demos/skincare-shop/"],
+    ["Category page", "Lattu Toy Works", "../demos/toy-shop/shop.html"],
+    ["Product page with basket", "Gulmohar & Co.", "../demos/florist-shop/product.html"]] },
+  portal: { h: "What your students see", shots: [
+    ["Course catalogue", "Deepa Study Circle", "../demos/coaching-centre/portal/catalogue.html"],
+    ["Lesson player", "Deepa Study Circle", "../demos/coaching-centre/portal/lesson.html"],
+    ["Student dashboard", "Deepa Study Circle", "../demos/coaching-centre/portal/dashboard.html"]] },
+  tool: { h: "What your team works in", shots: [
+    ["Bookings dashboard", "Slotwala", "../demos/saas/admin.html"],
+    ["Follow-up pipeline", "Slotwala", "../demos/saas/pipeline.html"],
+    ["GST invoices", "Slotwala", "../demos/saas/invoices.html"]] },
+};
+const shotsRow = (planId) => {
+  const s = PLAN_SHOTS[planId]; if (!s) return builtRow(planId);
+  const sites = builtLike(planId).filter((d) => planId !== "tool" || d.slug !== "saas");
+  return `<div class="pshots${s.phone ? " phones" : ""}"><p class="built-h">${esc(s.h)}:</p><ul class="ps-row">${s.shots.map(([cap, brand, href], i) => `
+    <li class="ps">
+      <a class="ps-pic" href="${href}" aria-label="Open the ${esc(cap.toLowerCase())} concept, ${esc(brand)}"><img src="assets/plan-shots/${planId}-${i + 1}.jpg" alt="${esc(cap)}, ${esc(brand)} concept" loading="lazy" width="${s.phone ? 780 : 1440}" height="${s.phone ? 1688 : 900}"></a>
+      <p class="ps-cap"><span class="label">Concept</span><a href="${href}">${esc(cap)}</a><small>${esc(brand)}</small></p>
+    </li>`).join("")}</ul>
+    ${sites.length ? `<p class="ps-sites"><span>Built like this:</span>${sites.map((d) => `<a href="${d.href}">${esc(d.brand)}</a>`).join("")}<button type="button" class="mini-get" data-get="${sites[0].slug}" data-plan="${planId}">Get one like this</button></p>` : ""}</div>`;
+};
+const ALL = [...PLANS, CUSTOM];
+$("#acc").innerHTML = ALL.map((p, i) => {
+  const custom = p.id === "custom";
+  return `<li class="plate${i === 0 ? " open" : ""}${custom ? " custom" : ""}${PLAN_SHOTS[p.id] ? " has-shots" : ""}" data-plan="${p.id}">
+    <button type="button" class="plate-btn" aria-expanded="${i === 0}" aria-controls="pb-${p.id}"><span class="pl-n">${pad(i + 1)}</span><span class="pl-p">${custom ? "Quote" : amt(p.inr, p.usd)}</span><span class="pl-r">${esc(custom ? "After a free call" : p.ready)}</span><span class="pl-v">${esc(custom ? "Something else" : p.name)}</span></button>
+    <div class="pb" id="pb-${p.id}">
+      <div class="pb-l">
+        <p class="pl-n">${pad(i + 1)} / ${pad(ALL.length)}</p>
+        <h3>${esc(p.name)}</h3>
+        <p class="who2">${esc(p.who)}</p>
+        <ul>${p.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+        <div class="cost">
+          ${custom ? `<p class="cost-row"><b class="q">${esc(p.price)}</b></p>` : `<p class="cost-row"><span class="k">One-time, from</span>${money(p.inr, p.usd)}<span class="w">to build it</span></p>
+          ${p.monthly ? `<p class="cost-row m"><span class="k">${p.monthly.k}</span>${money(p.monthly.inr, p.monthly.usd)}<span class="w">hosting, updates and support</span></p>` : ""}
+          <p class="ready">${esc(p.ready)}</p>`}
+          <button type="button" class="btn inv" data-choose="${p.id}">${custom ? "Tell me what you need" : "Choose this plan"} ${ARROW}</button>
+        </div>
+      </div>
+      <div class="pb-r">${custom ? `<div class="custom-note"><p>Dashboards, booking systems, staff apps, WhatsApp and payment automations: if it would bring you customers or save you hours, describe it and I'll scope it with you on a free call.</p></div>` : shotsRow(p.id)}</div>
+    </div>
+  </li>`;
+}).join("");
+function openPlate(id) {
+  $$(".plate").forEach((pl) => { const on = pl.dataset.plan === id; pl.classList.toggle("open", on); pl.querySelector(".plate-btn").setAttribute("aria-expanded", String(on)); });
+}
+$("#acc").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-get]"); if (g) return getOne(g.dataset.get, g.dataset.plan);
+  const c = e.target.closest("[data-choose]"); if (c) return preset({ plan: c.dataset.choose });
+  const b = e.target.closest(".plate-btn"); if (b) openPlate(b.closest(".plate").dataset.plan);
+});
+$("#acc").addEventListener("mouseover", (e) => { if (!matchMedia("(hover:hover) and (min-width:861px)").matches) return; const b = e.target.closest(".plate-btn"); if (b) openPlate(b.closest(".plate").dataset.plan); });
+$("#care").innerHTML = `<div><h3>${CARE.name}, optional</h3><p class="cp">${amt(CARE.inr.replace(" a month", ""), CARE.usd.replace(" a month", ""))}<small>a month</small></p><p class="cw">From this price: ${CARE.what}.</p></div><ul>${CARE.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="btn ghost" data-care>Add the care plan</button>`;
+$("#care").addEventListener("click", (e) => { if (e.target.closest("[data-care]")) preset({ plan: "care" }); });
+
+// ------------------------------------------------------------ reel: lazy, muted autoplay in view, sound toggle
+{
+  const v = $("#reelVid"), box = $("#reelBox"), portrait = () => matchMedia("(max-width:600px) and (orientation:portrait)").matches;
+  box.style.backgroundImage = `url(${portrait() ? TRAILER.posterPortrait : TRAILER.poster})`;
+  v.poster = portrait() ? TRAILER.posterPortrait : TRAILER.poster;
+  const load = () => { if (!v.src) v.src = portrait() ? TRAILER.srcPortrait : TRAILER.src; };
+  const playBtn = $("#reelPlay"), snd = $("#reelSound");
+  const sync = () => { playBtn.textContent = v.paused ? "Play" : "Pause"; snd.textContent = v.muted ? "Sound off" : "Sound on"; snd.setAttribute("aria-pressed", String(!v.muted)); };
+  playBtn.addEventListener("click", () => { load(); if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  snd.addEventListener("click", () => { load(); v.muted = !v.muted; if (v.paused) v.play().catch(() => {}); sync(); });
+  v.addEventListener("play", sync); v.addEventListener("pause", sync);
+  new IntersectionObserver((es) => es.forEach((en) => {
+    if (en.isIntersecting && en.intersectionRatio > 0.5) { if (!reduced && !low) { load(); v.play().catch(() => {}); } }
+    else if (!v.paused) v.pause();
+  }), { threshold: [0, 0.5] }).observe(box);
+  sync();
+}
+
+// ------------------------------------------------------------ proof we ship: real product screenshots copied by tools/build.py
+const META = { cicada: ["Founder", "Web"], lightstick: ["Designed and built", "Web"], split: ["Designed and built", "Android, iOS web app"], jarvis: ["Designed and built", "iPhone, Mac, WhatsApp"], "search-base": ["Designed and built", "Mac, automation"], wmm: ["Designed and built", "iPhone"] };
+$("#cases").innerHTML = PROOF.map((p) => `
+  <article class="case" style="--acc:${p.color}">
+    <div class="case-h">
+      <h3>${esc(p.title)}</h3>
+      <p class="pitch">${esc(p.tagline)}</p>
+      <dl class="case-meta"><dt>Role</dt><dd>${esc((META[p.id] || [])[0] || "Builder")}</dd><dt>Platform</dt><dd>${esc((META[p.id] || [])[1] || "")}</dd><dt>Built with</dt><dd>${esc(p.stack.join(", "))}</dd>${p.url ? `<dt>Live</dt><dd><a href="${p.url}" target="_blank" rel="noopener">${esc(host(p.url))}</a></dd>` : `<dt>Live</dt><dd>Private build, in daily use</dd>`}</dl>
+    </div>
+    <div class="case-body">
+      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=4" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1800" height="1125"></figure>
+      <div class="case-cols">
+        <div><h4>What I built</h4><p>${esc(p.blurb)}</p></div>
+        <div class="you"><h4>What it means for you</h4><p>${esc(FOR_YOU[p.id] || "")}</p></div>
+      </div>
+    </div>
+  </article>`).join("");
+if (OSS) {
+  const f = OSS.feature;
+  const tiles = f.slice(0, 7).map((r, k) => `<a class="tile ${["t2", "t2", "t3", "t3", "t4", "t4", "t4"][k]}" href="https://github.com/${r.repo}/pulls?q=is%3Apr+author%3ASwastikTripathi+is%3Amerged" target="_blank" rel="noopener"><span class="n">${r.merged}</span><span class="r">${esc(r.repo.split("/")[1])}<span>merged</span></span></a>`).join("");
+  $("#oss").innerHTML = `<div class="oss-head"><h3>and looooots of open source contributions</h3><p>Merged pull requests in tools that developers use every day. Every one was reviewed and accepted by the project's own maintainers.</p></div>
+    <div class="wall"><a class="tile t1" href="https://github.com/SwastikTripathi" target="_blank" rel="noopener"><span class="n">${OSS.merged}</span><span class="r">merged pull requests<span>across ${OSS.repos} open-source projects</span></span></a>${tiles}</div>`;
+}
+
+// ------------------------------------------------------------ audit, steps, faq
+$("#auditTag").textContent = AUDIT.tag;
+$("#auditH").textContent = AUDIT.h;
+$("#auditIntro").textContent = AUDIT.intro;
+$("#steps").innerHTML = AUDIT.steps.map(([b, p]) => `<li><b>${esc(b)}</b><p>${esc(p)}</p></li>`).join("");
+$("#auditGo").addEventListener("click", () => setTimeout(() => { if (!$("#fMsg").value) $("#fMsg").value = "I'd like a free audit of my website."; }, 50));
+$("#faqList").innerHTML = FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><div class="ans"><p>${esc(a)}</p></div></details>`).join("");
+
+// ------------------------------------------------------------ contact form (local only: validates, confirms, sends nothing)
+const form = $("#form");
+$("#mail").textContent = EMAIL; $("#fDoneMail").textContent = EMAIL;
+$("#links").innerHTML = LINKS.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
+$("#copyMail").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(EMAIL); b.textContent = "Copied"; }
+  catch (_) { const r = document.createRange(); r.selectNodeContents($("#mail")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected, press copy"; }
+  setTimeout(() => (b.textContent = "Copy email"), 2200);
+});
+// form: name, business, email or phone, and an optional note. "Get one like this" pre-fills the note.
+function preset({ plan, demo }) {
+  const p = plan === "care" ? CARE : planById[plan];
+  const note = demo ? `I liked the ${demo.brand} concept site${p ? ` (${p.name})` : ""}.` : p ? `I'm interested in: ${p.name}.` : "";
+  const m = $("#fMsg"); if (note && (!m.value || m.dataset.auto === "1")) { m.value = note; m.dataset.auto = "1"; }
+  form.hidden = false; $("#fDone").hidden = true;
+  if (innerWidth < 861) { const c = $(".fa-card"); scrollTo({ top: c.getBoundingClientRect().top + scrollY - 70, behavior: reduced ? "auto" : "smooth" }); }
+  else go("contact");
+  setTimeout(() => $("#fName").focus({ preventScroll: true }), reduced ? 0 : 900);
+}
+function getOne(slug, plan) { const d = demoBySlug[slug]; if (d) preset({ demo: d, plan: plan || (d.plans && d.plans[0]) || "website" }); }
+$("#fMsg").addEventListener("input", (e) => { e.target.dataset.auto = "0"; });
+const okContact = (v) => { v = v.trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (v.replace(/[^0-9]/g, "").length >= 10 && /^[+0-9 ()-]+$/.test(v)); };
+const RULES = {
+  name: [() => $("#fName").value.trim().length >= 2, "Please add your name."],
+  biz: [() => $("#fBiz").value.trim().length >= 2, "Please add your business name."],
+  contact: [() => okContact($("#fContact").value), "Add an email, or a phone number with at least 10 digits."],
+};
+const FIELD = { name: "#fName", biz: "#fBiz", contact: "#fContact" };
+const ERR = { name: "#eName", biz: "#eBiz", contact: "#eContact" };
+function showErr(k, msg) {
+  $(ERR[k]).textContent = msg;
+  const el = $(FIELD[k]);
+  if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+}
+const check = (k) => { const [ok, msg] = RULES[k]; const good = ok(); showErr(k, good ? "" : msg); return good; };
+// phone numbers get a numeric keyboard once the first character is a digit or +
+$("#fContact").addEventListener("input", (e) => { const v = e.target.value.trim(); e.target.inputMode = /^[+0-9]/.test(v) ? "tel" : "email"; });
+Object.entries(FIELD).forEach(([k, sel]) => {
+  $(sel).addEventListener("blur", () => { if ($(sel).value) check(k); });
+  $(sel).addEventListener("input", () => { if ($(sel).getAttribute("aria-invalid")) check(k); });
+});
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const bad = Object.keys(RULES).filter((k) => !check(k));
+  if (bad.length) { $(FIELD[bad[0]]).focus(); return; }
+  const rows = [["Name", $("#fName").value], ["Business", $("#fBiz").value], ["Contact", $("#fContact").value]];
+  if ($("#fMsg").value.trim()) rows.push(["Note", $("#fMsg").value]);
+  $("#fDoneH").textContent = `Thank you, ${$("#fName").value.trim().split(" ")[0]}. Your request is ready.`;
+  $("#fDoneList").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v).trim())}</dd>`).join("");
+  form.hidden = true; $("#fDone").hidden = false; $("#fDone").focus();
+});
+$("#fAgain").addEventListener("click", () => { $("#fDone").hidden = true; form.hidden = false; $("#fName").focus(); });
+
+// ------------------------------------------------------------ chrome: top bar, reveals, plain toggle
+{
+  const hero = $(".hero"), bar = $("#topbar");
+  new IntersectionObserver(([en]) => bar.classList.toggle("on", !en.isIntersecting), { threshold: 0.05 }).observe(hero);
+  const links = $$(".topbar nav a");
+  ["leaks", "plans", "proof", "faq"].forEach((id) => {
+    new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id)); }), { rootMargin: "-45% 0px -50% 0px" }).observe(document.getElementById(id));
+  });
+  const rio = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  $$(".rv").forEach((el) => rio.observe(el));
+  const t = $("#plainToggle");
+  t.textContent = plain ? "Turn the motion back on" : "Plain view: no motion";
+  t.addEventListener("click", () => { try { localStorage.setItem("studio-plain", plain ? "0" : "1"); } catch (_) { /* ignore */ } location.search = plain ? "" : "?plain"; });
+}
+applyCur();
+
+// ------------------------------------------------------------ concept sites showcase (every demo, grouped)
+(function showcase() {
+  const tabs = $("#csTabs"); if (!tabs) return;
+  const groups = GROUPS.map((g) => ({ g, list: DEMOS.filter((d) => d.group === g) })).filter((x) => x.list.length);
+  let gi = 0, di = 0, timer = 0, hover = false, inView = false;
+  tabs.innerHTML = groups.map((x, i) => `<button type="button" role="tab" id="csT${i}" aria-selected="${i === 0}" aria-current="${i === 0}" data-g="${i}">${esc(x.g)}<span>${pad(x.list.length)}</span></button>`).join("");
+  const scr = $("#csScr"), img = $("#csImg"), ph = $("#csPh"), info = $("#csInfo"), dots = $("#csDots");
+  function render(anim) {
+    const list = groups[gi].list, d = list[di];
+    $$("button", tabs).forEach((b, i) => { b.setAttribute("aria-selected", i === gi); b.setAttribute("aria-current", i === gi); });
+    info.innerHTML = `<p class="st-label"><span class="label">Concept site</span>${esc(d.type)}</p><h3>${esc(d.brand)}</h3><p class="st-pitch">${esc(d.pitch)}</p><div class="st-acts"><a class="btn" href="${d.href}">Open site ${ARROW}</a><button type="button" class="btn ghost" data-get="${d.slug}">Get one like this</button></div>`;
+    if (anim && !reduced) { info.classList.toggle("swap", false); void info.offsetWidth; info.classList.add("swap"); }
+    dots.innerHTML = list.map((x, i) => `<button type="button" aria-label="${esc(x.brand)}" aria-current="${i === di}" data-d="${i}"></button>`).join("");
+    $("#csUrl").textContent = fakeUrl(d);
+    scr.href = d.href;
+    img.src = d.thumb; img.alt = `${d.brand}, a concept site for a ${d.type.toLowerCase()}, on a laptop`;
+    ph.src = d.iphone || d.thumb; ph.alt = `${d.brand} on a phone`;
+  }
+  function next() { const list = groups[gi].list; di = (di + 1) % list.length; if (di === 0) gi = (gi + 1) % groups.length; render(true); }
+  function arm() { clearTimeout(timer); if (reduced || plain || hover || document.hidden || !inView) return; timer = setTimeout(() => { next(); arm(); }, 5200); }
+  const cs = $("#cs");
+  new IntersectionObserver((es) => { inView = es[0].isIntersecting; arm(); }, { threshold: 0.35 }).observe(cs);
+  cs.addEventListener("pointerenter", () => { hover = true; clearTimeout(timer); });
+  cs.addEventListener("pointerleave", () => { hover = false; arm(); });
+  cs.addEventListener("focusin", () => { hover = true; clearTimeout(timer); });
+  cs.addEventListener("focusout", () => { hover = false; arm(); });
+  document.addEventListener("visibilitychange", arm);
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; gi = +b.dataset.g; di = 0; render(true); arm(); });
+  tabs.addEventListener("keydown", (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); gi = (gi + (e.key === "ArrowRight" ? 1 : groups.length - 1)) % groups.length; di = 0; render(true); $(`#csT${gi}`).focus(); });
+  info.addEventListener("click", (e) => { const g = e.target.closest("[data-get]"); if (g) getOne(g.dataset.get); });
+  dots.addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; di = +b.dataset.d; render(true); arm(); });
+  render(false);
+})();
+
+window.__studio = { getOne, preset };
