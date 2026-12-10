@@ -678,3 +678,27 @@ html.comp-in .bars b{transform:none!important}
 @media (prefers-reduced-motion:reduce){#cases{scroll-behavior:auto}}
 .reduced #cases,.plain #cases{scroll-behavior:auto}
 .ps-sites{display:none!important}
+
+/* T588: with motion, "Proof we ship" pins and slides sideways as the page scrolls down. The tall .proof-pin gives
+   (slides x 1 screen) of scroll; .proof-stick stays put under the 64px top bar while JS moves the track on X.
+   Plain view and reduced motion never get .hz, so they keep the T586 snap scroller above. */
+.proof.hz .proof-pin{position:relative;height:calc(var(--n,5) * 100vh);height:calc(var(--n,5) * 100svh)}
+.proof.hz .proof-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;display:flex;flex-direction:column;padding-top:64px}
+.proof.hz .proof-nav{flex:none;padding:12px var(--m) 4px}
+.proof.hz #cases{flex:1 1 auto;min-height:0;overflow:visible;scroll-snap-type:none;scroll-behavior:auto;touch-action:auto;will-change:transform}
+.proof.hz #cases:focus-visible{outline-offset:-6px}
+.proof.hz #cases > .case{height:100%;min-height:0;padding-block:clamp(10px,2.4vh,32px);align-content:center;overflow:hidden}
+.proof.hz .shot img{max-height:calc(100svh - 64px - 64px - 220px);width:auto;max-width:100%;margin-inline:auto}
+@media (min-width:861px){.proof.hz .case h3{font-size:clamp(2.4rem,1rem + 3.2vw,4.2rem)}}
+@media (max-width:860px){
+  .proof.hz .proof-nav{padding:8px var(--m) 2px}
+  .proof.hz .proof-nav button{min-height:40px;padding:8px 12px;font-size:14px}
+  .proof.hz #cases > .case{gap:12px;align-content:center;padding-block:10px 14px}
+  .proof.hz .case h3{font-size:clamp(1.9rem,8vw,2.4rem);max-width:none}
+  .proof.hz .case .pitch{font-size:1.02rem;margin-top:6px}
+  .proof.hz .case-meta{margin-top:10px;gap:3px 14px;font-size:.8125rem}
+  .proof.hz .case-body{gap:12px}
+  .proof.hz .shot img{max-height:31svh;border-radius:10px}
+  .proof.hz .case-cols{gap:10px;font-size:.875rem;line-height:1.38}
+  .proof.hz .case-cols h4{font-size:.75rem;margin-bottom:2px}
+}

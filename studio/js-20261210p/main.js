@@ -264,24 +264,65 @@ $("#cases").innerHTML = PROOF.map((p) => `
       </div>
     </div>
   </article>`).join("");
-// T586: horizontal scroller, one project per snap. Previous/Next buttons, Left/Right keys when focused, swipe on phones.
+// T586/T588: "Proof we ship". With motion: a tall section whose sticky inner pane slides the projects sideways
+// in step with ordinary vertical page scroll (no wheel or touch hijack). Plain view / reduced motion: the T586
+// horizontal snap scroller. Previous/Next and Left/Right move the page (pinned) or the scroller (plain).
 {
-  const sc = $("#cases"), cards = $$(".case", sc), n = cards.length;
+  const sc = $("#cases"), cards = $$(".case", sc), n = cards.length, proof = $("#proof");
   sc.tabIndex = 0; sc.setAttribute("role", "region"); sc.setAttribute("aria-roledescription", "carousel"); sc.setAttribute("aria-label", "Projects, one at a time");
   cards.forEach((c, i) => { c.setAttribute("aria-roledescription", "slide"); c.setAttribute("aria-label", `${i + 1} of ${n}`); });
   const nav = document.createElement("div"); nav.className = "proof-nav";
   nav.innerHTML = `<p class="pn-count" aria-live="polite"></p><button type="button" class="pn-prev" aria-controls="cases">${ARROW}Previous</button><button type="button" class="pn-next" aria-controls="cases">Next ${ARROW}</button>`;
   sc.before(nav);
   const prev = $(".pn-prev", nav), next = $(".pn-next", nav), count = $(".pn-count", nav);
-  const idx = () => Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
-  const to = (i) => { i = Math.max(0, Math.min(n - 1, i)); sc.scrollTo({ left: i * sc.clientWidth, behavior: reduced || plain ? "auto" : "smooth" }); };
-  const sync = () => { const i = idx(); prev.disabled = i <= 0; next.disabled = i >= n - 1; count.textContent = `${pad(i + 1)} / ${pad(n)}`; };
+  const pinned = !plain && !reduced && n > 1;
+  let cur = -1;
+  const show = (i) => { if (i === cur) return; cur = i; prev.disabled = i <= 0; next.disabled = i >= n - 1; count.textContent = `${pad(i + 1)} / ${pad(n)}`; };
+  let idx, to;
+  if (pinned) {
+    const pin = document.createElement("div"), stick = document.createElement("div");
+    pin.className = "proof-pin"; stick.className = "proof-stick";
+    pin.style.setProperty("--n", n);
+    sc.before(pin); pin.append(stick); stick.append(nav, sc);
+    proof.classList.add("hz");
+    // light easing inside each step: half linear, half smoothstep, so a slide settles briefly at rest but never stops responding
+    const ease = (t) => 0.5 * t + 0.5 * t * t * (3 - 2 * t);
+    let top = 0, dist = 1, w = 1, raf = 0, pos = 0;
+    const measure = () => { top = pin.getBoundingClientRect().top + scrollY; dist = Math.max(1, pin.offsetHeight - stick.offsetHeight); w = sc.clientWidth; };
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, (scrollY - top) / dist)) * (n - 1), k = Math.min(n - 2, Math.floor(p));
+      pos = k + ease(p - k);
+      sc.style.transform = `translate3d(${(-pos * w).toFixed(2)}px,0,0)`;
+      show(Math.round(pos));
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(update); };
+    idx = () => cur;
+    to = (i) => { i = Math.max(0, Math.min(n - 1, i)); measure(); scrollTo({ top: Math.round(top + (dist * i) / (n - 1)), behavior: "smooth" }); };
+    addEventListener("scroll", tick, { passive: true });
+    addEventListener("resize", () => { measure(); tick(); }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(() => { measure(); tick(); }).observe(document.body);
+    // Left/Right while the pane is pinned (or the scroller has focus) step through the projects
+    const engaged = () => { const r = pin.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1; };
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target;
+      if (t !== sc && !(engaged() && (t === document.body || proof.contains(t)) && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); to(cur + (e.key === "ArrowRight" ? 1 : -1));
+    });
+    measure(); update();
+  } else {
+    idx = () => Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
+    to = (i) => { i = Math.max(0, Math.min(n - 1, i)); sc.scrollTo({ left: i * sc.clientWidth, behavior: reduced || plain ? "auto" : "smooth" }); };
+    const sync = () => show(idx());
+    sc.addEventListener("keydown", (e) => { if (e.target !== sc) return; if (e.key === "ArrowRight") { to(idx() + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { to(idx() - 1); e.preventDefault(); } });
+    let t = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(sync); }, { passive: true });
+    addEventListener("resize", sync, { passive: true });
+    sync();
+  }
   prev.addEventListener("click", () => to(idx() - 1));
   next.addEventListener("click", () => to(idx() + 1));
-  sc.addEventListener("keydown", (e) => { if (e.target !== sc) return; if (e.key === "ArrowRight") { to(idx() + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { to(idx() - 1); e.preventDefault(); } });
-  let t = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(sync); }, { passive: true });
-  addEventListener("resize", sync, { passive: true });
-  sync();
 }
 if (OSS) {
   const f = OSS.feature;
