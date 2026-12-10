@@ -7,13 +7,15 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ---------- rig definition (rest pose, hand-local: fingers +y, palm faces +z) ----------
+// proportions: fingers ~0.85x the palm length (wrist crease to knuckle), phalanges ~ 1 : 0.62 : 0.48,
+// thumb from the CMC joint low on the palm, its tip reaching the middle of the index proximal phalanx
 const FINGERS = [
-  { id: 'i', knuckle: [-0.265, 0.93, 0.0], ang: -0.1, len: [0.46, 0.28, 0.225], r: [0.108, 0.098, 0.088, 0.074] },
-  { id: 'm', knuckle: [-0.085, 0.97, 0.0], ang: -0.025, len: [0.51, 0.315, 0.25], r: [0.112, 0.101, 0.09, 0.076] },
-  { id: 'r', knuckle: [0.098, 0.935, 0.0], ang: 0.06, len: [0.47, 0.295, 0.235], r: [0.105, 0.095, 0.085, 0.072] },
-  { id: 'p', knuckle: [0.262, 0.85, 0.0], ang: 0.17, len: [0.37, 0.23, 0.205], r: [0.092, 0.083, 0.075, 0.064] },
+  { id: 'i', knuckle: [-0.255, 0.93, 0.0], ang: -0.08, len: [0.4, 0.245, 0.195], r: [0.112, 0.103, 0.094, 0.084] },
+  { id: 'm', knuckle: [-0.083, 0.965, 0.0], ang: -0.02, len: [0.44, 0.275, 0.215], r: [0.116, 0.106, 0.096, 0.086] },
+  { id: 'r', knuckle: [0.093, 0.935, 0.0], ang: 0.05, len: [0.41, 0.258, 0.205], r: [0.109, 0.1, 0.091, 0.082] },
+  { id: 'p', knuckle: [0.252, 0.855, 0.0], ang: 0.14, len: [0.32, 0.2, 0.178], r: [0.096, 0.088, 0.08, 0.072] },
 ];
-const THUMB = { id: 't', joints: [[-0.16, 0.16, 0.07], [-0.47, 0.47, 0.2], [-0.645, 0.75, 0.27], [-0.745, 0.99, 0.3]], r: [0.15, 0.122, 0.106, 0.084] };
+const THUMB = { id: 't', joints: [[-0.19, 0.2, 0.08], [-0.43, 0.45, 0.19], [-0.565, 0.69, 0.26], [-0.64, 0.89, 0.3]], r: [0.15, 0.124, 0.108, 0.09] };
 
 function buildDigits() {
   const digits = FINGERS.map((f) => {
@@ -78,11 +80,11 @@ function makeSDF(digits) {
     // fingertip pad toward the palm side
     const tipC = j[3].clone().addScaledVector(g.dir, -r[3] * 1.1);
     if (!g.thumb) {
-      d = smin(d, ellip(x, y, z, tipC.x, tipC.y, tipC.z + r[3] * 0.25, r[3] * 0.95, r[3] * 1.5, r[3] * 0.9), 0.02);
+      d = smin(d, ellip(x, y, z, tipC.x, tipC.y, tipC.z + r[3] * 0.18, r[3] * 0.9, r[3] * 1.35, r[3] * 0.85), 0.035);
       // nail plate on the back
       const nC = j[3].clone().addScaledVector(g.dir, -r[3] * 1.35);
-      const nail = ellip(x, y, z, nC.x, nC.y, nC.z - r[3] * 0.82, r[3] * 0.72, r[3] * 1.15, r[3] * 0.28);
-      d = smin(d, nail, 0.012);
+      const nail = ellip(x, y, z, nC.x, nC.y, nC.z - r[3] * 0.7, r[3] * 0.7, r[3] * 1.1, r[3] * 0.26);
+      d = smin(d, nail, 0.02);
     } else {
       const nC = j[3].clone().addScaledVector(g.dir, -r[3] * 1.3);
       const n = new THREE.Vector3(0.55, -0.1, -0.83).normalize();
@@ -91,12 +93,12 @@ function makeSDF(digits) {
     }
     return d;
   };
-  const thenar = (x, y, z) => ellip(x, y, z, -0.2, 0.33, 0.075, 0.2, 0.27, 0.12);
+  const thenar = (x, y, z) => ellip(x, y, z, -0.215, 0.35, 0.08, 0.215, 0.29, 0.13);
   const sdf = (x, y, z) => {
     let d = palm(x, y, z);
     d = smin(d, thenar(x, y, z), 0.09);
     if (y > 0.55) for (let f = 0; f < 4; f++) d = smin(d, digit(f, x, y, z), 0.055);
-    if (x < 0.15) d = smin(d, digit(4, x, y, z), 0.085);
+    if (x < 0.15) d = smin(d, digit(4, x, y, z), 0.11);
     return d;
   };
   return { sdf, palm, digit, thenar };

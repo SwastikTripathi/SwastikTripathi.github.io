@@ -75,7 +75,9 @@ const AFTER_FALLBACK = `
   </div>
 </div>`;
 
-const doc = (html) => (/<html/i.test(html) ? html : `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${new URL("../../_shared/node_modules/@fontsource-variable/inter-tight/index.css", import.meta.url)}"><link rel="stylesheet" href="${new URL("../../_shared/node_modules/@fontsource/instrument-serif/400.css", import.meta.url)}"></head><body>${html}</body></html>`);
+// the demo pill ("Demo site by ...") never shows inside the slider: hide it in each side's own document
+const NO_PILL = "<style>.demo-badge,.demo-tag{display:none!important}</style>";
+const doc = (html) => (/<html/i.test(html) ? (/<\/head>/i.test(html) ? html.replace(/<\/head>/i, NO_PILL + "</head>") : NO_PILL + html) : `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${new URL("../../_shared/node_modules/@fontsource-variable/inter-tight/index.css", import.meta.url)}"><link rel="stylesheet" href="${new URL("../../_shared/node_modules/@fontsource/instrument-serif/400.css", import.meta.url)}">${NO_PILL}</head><body>${html}</body></html>`);
 
 // Each side is a sandboxed iframe at a real page width (1280 desktop, 390 phone), so the page's own media queries
 // and viewport units behave as on a real site; it is then scaled to fit the slider. No scripts run inside.

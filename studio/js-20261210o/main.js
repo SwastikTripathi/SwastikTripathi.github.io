@@ -264,6 +264,25 @@ $("#cases").innerHTML = PROOF.map((p) => `
       </div>
     </div>
   </article>`).join("");
+// T586: horizontal scroller, one project per snap. Previous/Next buttons, Left/Right keys when focused, swipe on phones.
+{
+  const sc = $("#cases"), cards = $$(".case", sc), n = cards.length;
+  sc.tabIndex = 0; sc.setAttribute("role", "region"); sc.setAttribute("aria-roledescription", "carousel"); sc.setAttribute("aria-label", "Projects, one at a time");
+  cards.forEach((c, i) => { c.setAttribute("aria-roledescription", "slide"); c.setAttribute("aria-label", `${i + 1} of ${n}`); });
+  const nav = document.createElement("div"); nav.className = "proof-nav";
+  nav.innerHTML = `<p class="pn-count" aria-live="polite"></p><button type="button" class="pn-prev" aria-controls="cases">${ARROW}Previous</button><button type="button" class="pn-next" aria-controls="cases">Next ${ARROW}</button>`;
+  sc.before(nav);
+  const prev = $(".pn-prev", nav), next = $(".pn-next", nav), count = $(".pn-count", nav);
+  const idx = () => Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth));
+  const to = (i) => { i = Math.max(0, Math.min(n - 1, i)); sc.scrollTo({ left: i * sc.clientWidth, behavior: reduced || plain ? "auto" : "smooth" }); };
+  const sync = () => { const i = idx(); prev.disabled = i <= 0; next.disabled = i >= n - 1; count.textContent = `${pad(i + 1)} / ${pad(n)}`; };
+  prev.addEventListener("click", () => to(idx() - 1));
+  next.addEventListener("click", () => to(idx() + 1));
+  sc.addEventListener("keydown", (e) => { if (e.target !== sc) return; if (e.key === "ArrowRight") { to(idx() + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { to(idx() - 1); e.preventDefault(); } });
+  let t = 0; sc.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(sync); }, { passive: true });
+  addEventListener("resize", sync, { passive: true });
+  sync();
+}
 if (OSS) {
   const f = OSS.feature;
   const tiles = f.slice(0, 7).map((r, k) => `<a class="tile ${["t2", "t2", "t3", "t3", "t4", "t4", "t4"][k]}" href="https://github.com/${r.repo}/pulls?q=is%3Apr+author%3ASwastikTripathi+is%3Amerged" target="_blank" rel="noopener"><span class="n">${r.merged}</span><span class="r">${esc(r.repo.split("/")[1])}<span>merged</span></span></a>`).join("");

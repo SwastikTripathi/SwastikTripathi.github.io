@@ -57,18 +57,19 @@ composer.addPass(new OutputPass());
 // finger curls 0 (straight) .. 1 (fist); splays; thumb fold t + abduction tA; hand orientation rx/ry/rz; scale multiplier sc
 const P = { i: .1, m: .14, r: .18, p: .22, t: .15, tA: 0, iS: 0, mS: 0, rS: 0, pS: 0, rx: 0, ry: 0, rz: 0, sc: 1, hook: 0 };
 const FINGER = {
-  relaxed: { i: .1, m: .16, r: .22, p: .28, t: .12, tA: 0, iS: 0, mS: 0, rS: 0, pS: 0, hook: 0 },
+  relaxed: { i: .06, m: .1, r: .15, p: .2, t: .12, tA: 0, iS: 0, mS: 0, rS: 0, pS: 0, hook: 0 },
   open: { i: 0, m: 0, r: 0, p: 0, t: 0, tA: 0, iS: -.06, mS: 0, rS: .06, pS: .16, hook: 0 },
   point: { i: 0, m: 1, r: 1, p: 1, t: .85, tA: .15, iS: 0, mS: 0, rS: 0, pS: 0, hook: 0 },
   call: { i: 1, m: 1, r: 1, p: 0, t: 0, tA: -.35, iS: 0, mS: 0, rS: 0, pS: .45, hook: 0 },
-  deck: { i: .16, m: .22, r: .28, p: .34, t: .32, tA: .3, iS: .02, mS: 0, rS: 0, pS: .05, hook: 0 },
-  walk: { i: .04, m: .04, r: 1, p: 1, t: 1, tA: .35, iS: .06, mS: -.06, rS: 0, pS: 0, hook: 0 },
+  deck: { i: .1, m: .14, r: .2, p: .26, t: .32, tA: .3, iS: .02, mS: 0, rS: 0, pS: .05, hook: 0 },
+  // timeline: a relaxed point, index out, the other fingers loosely curled in a cascade, thumb resting on the middle finger
+  reach: { i: .03, m: .56, r: .68, p: .78, t: .42, tA: .06, iS: 0, mS: .02, rS: .04, pS: .08, hook: 0 },
 };
 const COUNT = (n) => ({ i: n >= 1 ? 0 : 1, m: n >= 2 ? 0 : 1, r: n >= 3 ? 0 : 1, p: n >= 4 ? 0 : 1, t: n >= 5 ? 0 : .95, tA: n >= 5 ? -.2 : .15, iS: n >= 2 ? -.08 : 0, mS: 0, rS: n >= 3 ? .06 : 0, pS: n >= 4 ? .18 : 0, hook: 0 });
 const STAGES = {
   hero: { f: 'relaxed', o: { rx: .12, ry: -.42, rz: .14, sc: 1.3 }, follow: .3 },
-  path: { f: 'walk', o: { rx: .05, ry: 1.5, rz: Math.PI - .06, sc: .9 }, follow: .05 },
-  work: { f: 'deck', o: { rx: .15, ry: .05, rz: -.38, sc: .9 }, follow: .15 },
+  path: { f: 'reach', o: { rx: .6, ry: -.2, rz: -1.6, sc: .86 }, follow: .04 },
+  work: { f: 'deck', o: { rx: -.1, ry: .25, rz: -.38, sc: .9 }, follow: .15 },
   oss: { f: 'point', o: { rx: .1, ry: 2.7, rz: 0, sc: .8 }, follow: 0 },
   skills: { f: 'open', o: { rx: .1, ry: -.3, rz: .1, sc: .95 }, follow: .15 },
   contact: { f: 'call', o: { rx: .1, ry: -.35, rz: -.42, sc: .98 }, follow: .2 },
@@ -84,8 +85,7 @@ const FX = { sq: 0, pop: 1, spin: 0 };
 
 // =============== the hand ===============
 let hand = null, mat = null, group = null, deck = null, deckTex = null, deckS = 0;
-let coverURL = '';
-function drawCover() {
+function makeCoverTexture() {
   const c = document.createElement('canvas'); c.width = 300; c.height = 430;
   const g = c.getContext('2d');
   g.fillStyle = '#141210'; g.fillRect(0, 0, 300, 430);
@@ -97,19 +97,12 @@ function drawCover() {
   g.restore();
   g.strokeStyle = '#141210'; g.lineWidth = 34; g.strokeRect(0, 0, 300, 430);
   g.strokeStyle = 'rgba(240,235,226,.45)'; g.lineWidth = 2; g.strokeRect(20, 20, 260, 390);
-  return c;
-}
-function paintCover() {
-  // the same ST card back, for the phone's mini deck and the card in flight
-  try { coverURL = drawCover().toDataURL('image/png'); } catch (e) { return; }
-  $$('.deal-card, .deal-ghost').forEach((el) => { el.style.backgroundImage = `url(${coverURL})`; });
-}
-function makeCoverTexture() {
-  const c = drawCover();
+  // the phone's shuffle button wears the same ST card back
+  try { const url = c.toDataURL('image/png'); $$('.shuffle-deck').forEach((el) => { el.style.backgroundImage = `url(${url})`; }); } catch (e) { /* tainted canvas: keep the plain back */ }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
-let tipLocal = [-0.37, 1.88];
+let tipLocal = [-0.33, 1.76];
 
 function initHand() {
   const env = makeEnv(renderer);
@@ -151,21 +144,14 @@ function initHand() {
 
 const noise = (t, s) => Math.sin(t * 0.9 + s * 1.7) * 0.6 + Math.sin(t * 2.13 + s * 4.1) * 0.3 + Math.sin(t * 0.37 + s) * 0.4;
 const extra = { i: 0, m: 0, r: 0, p: 0, t: 0 };
-const WALK = { w: 0, ph: 0 };
 function applyPose(time, amp) {
   const keys = ['i', 'm', 'r', 'p'];
   for (let k = 0; k < 4; k++) {
     const f = keys[k], ch = hand.chains[k];
-    const c = clamp(P[f] + extra[f] + amp * 0.05 * noise(time, k), -0.15, 1.08);
+    const c = clamp(P[f] + extra[f] + amp * 0.05 * noise(time, k), -0.06, 1.08);
     const lagN = amp * 0.05 * noise(time - 0.25, k + 0.5);
     const hook = P.hook;
-    let a1 = c * 1.5 - hook * .4, a2 = (c + lagN) * 1.72 + hook * .9, a3 = (c + lagN * 1.4) * 1.05 + hook * .5;
-    if (WALK.w > .001 && k < 2) {
-      // legs: hip swings at the knuckle, knee bends on the swing-through
-      const ph = WALK.ph + k * Math.PI;
-      const w1 = Math.sin(ph) * .55, w2 = Math.max(0, Math.cos(ph)) * .9, w3 = w2 * .35;
-      a1 += (w1 - a1) * WALK.w; a2 += (w2 - a2) * WALK.w; a3 += (w3 - a3) * WALK.w;
-    }
+    let a1 = c * 1.5 - hook * .4, a2 = Math.max(0, (c + lagN) * 1.72 + hook * .9), a3 = Math.max(0, (c + lagN * 1.4) * 1.05 + hook * .5);
     hand.set(ch.bones[1], a1, P[f + 'S']);
     hand.set(ch.bones[2], a2);
     hand.set(ch.bones[3], a3);
@@ -174,15 +160,15 @@ function applyPose(time, amp) {
   const t = clamp(P.t + extra.t + amp * 0.04 * noise(time, 7), -0.2, 1.1);
   const tc = hand.chains[4];
   hand.set(tc.bones[1], t * 0.55 + P.tA * .2, -P.tA + t * 0.35);
-  hand.set(tc.bones[2], t * 0.75);
-  hand.set(tc.bones[3], t * 0.85);
+  hand.set(tc.bones[2], Math.max(0, t) * 0.75);
+  hand.set(tc.bones[3], Math.max(0, t) * 0.85);
 }
 
 // =============== stage / interaction state ===============
 const st = {
   stage: null, stageEl: null, pointEl: null, pointUntil: 0, hoverEl: null, cursor: null, touching: false,
   pos: new THREE.Vector2(0, 0), vel: new THREE.Vector2(), aim: 0, pitch: 0, count: 1, lastWave: -10, booted: false,
-  busyUntil: 0, deckHover: false, dealing: false, grip: 0,
+  busyUntil: 0, shuffling: false,
 };
 let poseMode = '';
 function tweenTo(obj, dur = .7, ease = 'power3.inOut') {
@@ -240,8 +226,10 @@ function stageAnchor(el) {
   const peek = el.dataset.m === 'peek' && isMobile();
   if (peek) return [W * .84, H * .93];
   if (el.dataset.stage === 'path' && !isMobile()) {
+    // sit in the left gutter: the index fingertip stops just short of the timeline line, clear of the text
     const t = $('.tl').getBoundingClientRect();
-    return [t.left - 14, H * .42];
+    const spx = baseScale() * STAGES.path.o.sc * H / VIS_H;
+    return [t.left - 8 - spx * 1.05, H * .44];
   }
   const r = el.getBoundingClientRect();
   if (!r.width) return [W * .78, H * .55];
@@ -318,7 +306,7 @@ const wrapPI = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 let lastHx = 0, lastHy = 0;
 
 function baseScale() {
-  return Math.min(0.5 * VIS_H / 2.7, 0.6 * VIS_W / 2.7);
+  return Math.min(0.5 * VIS_H / 2.55, 0.6 * VIS_W / 2.55);
 }
 
 function frame() {
@@ -333,7 +321,6 @@ function frame() {
 
   const S = STAGES[st.stage];
   const [ax, ay] = stageAnchor(st.stageEl);
-  WALK.w += ((st.stage === 'path' && poseMode === 'stage' ? 1 : 0) - WALK.w) * (1 - Math.exp(-dt * 6));
   const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .8 : 1);
 
   // who are we pointing at?
@@ -393,10 +380,7 @@ function frame() {
       st.pitch += (clamp((cy - hy) * -0.05, -.25, .25) - st.pitch) * (1 - Math.exp(-dt * 4));
     } else aimT = 0;
     if (st.stage === 'path' && poseMode === 'stage') {
-      // two fingers walk down the timeline as you scroll
-      const ph = scrollY * 0.014;
-      WALK.ph = ph;
-      ty += Math.abs(Math.cos(ph)) * .05 * scale;
+      // the hand points along the timeline from the gutter and the entry it reaches lights up
       const items = tlItems(); let on = -1;
       items.forEach((li, k) => { if (li.getBoundingClientRect().top < H * .62) on = k; });
       items.forEach((li, k) => li.classList.toggle('on', k === on));
@@ -433,11 +417,7 @@ function frame() {
   const drag = reduce ? 0 : 1;
   const lean = clamp(st.vel.x * .045, -.35, .35) * drag;
   const trail = clamp(-st.vel.y * .035, -.12, .12) * drag;
-  // hovering the card: the fingers grip a little and the card tilts toward you
-  const gripT = 0;
-  st.grip += (gripT - st.grip) * (1 - Math.exp(-dt * 10));
-  const gr = st.grip * .16;
-  extra.i = trail + gr; extra.m = trail * 1.1 + gr; extra.r = trail * 1.2 + gr; extra.p = trail * 1.3 + gr; extra.t = trail * .5 + gr * 1.2;
+  extra.i = trail; extra.m = trail * 1.1; extra.r = trail * 1.2; extra.p = trail * 1.3; extra.t = trail * .5;
 
   group.position.set(st.pos.x, st.pos.y, 0);
   group.scale.set(scale * FX.pop * (1 + FX.sq), scale * FX.pop * (1 - FX.sq), scale * FX.pop);
@@ -448,10 +428,9 @@ function frame() {
   applyPose(time, reduce ? 0 : 1);
 
   mat.userData.uniforms.uTime.value = time;
-  const deckT = st.stage === 'work' && (poseMode === 'stage' || st.dealing) ? 1 : 0;
+  const deckT = st.stage === 'work' && (poseMode === 'stage' || st.shuffling) ? 1 : 0;
   deckS += (deckT - deckS) * (1 - Math.exp(-dt * 7));
   deck.visible = deckS > .01; deck.scale.setScalar(Math.max(deckS, .001));
-  deck.rotation.set(-st.grip * .22, st.grip * .3, .12 + st.grip * .06);
   stepConfetti(dt);
   if (!(isMobile() && st.stageEl.dataset.m === 'peek')) composer.render();
 
@@ -462,6 +441,7 @@ function frame() {
     document.body.style.setProperty('--hx', sx.toFixed(0) + 'px');
     document.body.style.setProperty('--hy', sy.toFixed(0) + 'px');
   }
+  placeShuffle();
   if (!st.booted) st.booted = true;
   st.handPx = [sx, sy, scale * H / VIS_H];
 }
@@ -677,203 +657,122 @@ if (!reduce && 'IntersectionObserver' in window) {
   addEventListener('beforeprint', () => countEls.forEach((el) => { el.textContent = el.dataset.final; }));
 }
 
-// project cards: face down; tap one to turn it over for the full story
-function setFlip(card, to, focus) {
-  const front = card.querySelector('.front'), back = card.querySelector('.back');
-  card.classList.toggle('flipped', to);
-  front.toggleAttribute('inert', to); back.toggleAttribute('inert', !to);
-  if (focus) setTimeout(() => (to ? back.querySelector('.c-turn') : front).focus({ preventScroll: true }), reduce ? 0 : 450);
+// =============== the hand holds the ST deck: click it to shuffle the projects ===============
+const shuffleBtn = $('.shuffle');
+const grid = $('.w-grid');
+const deckV = new THREE.Vector3();
+function placeShuffle() {
+  if (!shuffleBtn) return;
+  const live = !isMobile() && st.stage === 'work' && deck && deckS > .5 && handVisible();
+  shuffleBtn.classList.toggle('live', !!live);
+  if (!live) return;
+  // a box over the palm and the deck it holds
+  const [, , s] = st.handPx;
+  deck.getWorldPosition(deckV).project(camera);
+  const cx = (deckV.x * .5 + .5) * W, cy = (.5 - deckV.y * .5) * H;
+  const w = s * 1.05, h = s * 1.35;
+  shuffleBtn.style.width = w.toFixed(0) + 'px'; shuffleBtn.style.height = h.toFixed(0) + 'px';
+  shuffleBtn.style.transform = `translate3d(${(cx - w / 2).toFixed(0)}px,${(cy - h * .52).toFixed(0)}px,0)`;
 }
-$$('.w-grid .card').forEach((card) => {
-  const front = card.querySelector('.front'), back = card.querySelector('.back');
-  if (!front || !back) return;
-  const cover = document.createElement('span'); cover.className = 'cover'; cover.setAttribute('aria-hidden', 'true'); card.appendChild(cover);
-  front.addEventListener('click', () => { if (!card.classList.contains('undealt')) setFlip(card, true, true); });
-  back.querySelector('.c-turn').addEventListener('click', () => setFlip(card, false, true));
-  back.addEventListener('click', (e) => { if (!e.target.closest('a, button')) setFlip(card, false, false); });
-});
-
-// =============== the ST card deals the projects ===============
-// every card starts face down. When the deck scrolls into view the hand throws them one at a
-// time, picking at random among the cards on screen; a card off screen waits until it is
-// scrolled into view. A card only ever turns face up while you can see it.
-const dealCards = $$('.w-grid .card');
-const DEAL_GAP = 760; // ms between throws
-const FLY_MS = 560;
-const cornerV = new THREE.Vector3();
-const CORNERS = [[-.3, .43], [.3, .43], [.3, -.43], [-.3, -.43]];
-const dealLog = [];
-
-function deckHeld() { return handVisible() && st.stage === 'work' && deck && deckS > .5; }
-// the top card, projected to the screen: centre, size and tilt
-function deckRect() {
-  if (!deckHeld()) return null;
-  const top = deck.children[deck.children.length - 1];
-  top.updateWorldMatrix(true, false);
-  const p = CORNERS.map(([x, y]) => { cornerV.set(x, y, .01).applyMatrix4(top.matrixWorld).project(camera); return [(cornerV.x * .5 + .5) * W, (.5 - cornerV.y * .5) * H]; });
-  const tx = (p[0][0] + p[1][0]) / 2, ty = (p[0][1] + p[1][1]) / 2, bx = (p[2][0] + p[3][0]) / 2, by = (p[2][1] + p[3][1]) / 2;
-  return {
-    cx: (tx + bx) / 2, cy: (ty + by) / 2, w: Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), h: Math.hypot(tx - bx, ty - by),
-    ang: Math.atan2(tx - bx, by - ty) * 180 / Math.PI,
-  };
-}
-function handOnScreen() {
-  if (!handVisible() || !st.handPx) return false;
-  const [x, y] = st.handPx;
-  return x > 0 && x < W && y > 0 && y < H;
-}
-// where the thrown card starts, read fresh every frame
-function throwSource(card) {
-  const d = deckRect();
-  if (d) return d;
-  const r = card.getBoundingClientRect();
-  if (handOnScreen()) { const [x, y, s] = st.handPx; return { cx: x, cy: y + s * .3, w: r.width * .3, h: r.height * .3, ang: -12 }; }
-  // phones: the hand is hidden here, so the card rises from the bottom edge
-  return { cx: W / 2, cy: H + r.height * .25, w: r.width * .55, h: r.height * .55, ang: 8 };
-}
-function visibleFrac(r) {
-  const h = Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
-  return r.height ? h / r.height : 0;
-}
-
-// a quick wrist flick per throw, then back to holding the deck
-function handFlick() {
-  if (!deckHeld()) return;
-  st.dealing = true;
-  busyFor(DEAL_GAP + 120);
+// the hand riffles the deck: the cards fan out and snap back while the wrist flicks
+function riffle() {
+  if (!hand || !deck || reduce || !handVisible()) return;
+  st.shuffling = true;
+  busyFor(1000);
   const o = STAGES.work.o;
-  const tl = gsap.timeline({ onComplete: () => { st.dealing = false; } });
-  tl.to(P, { i: .3, m: .36, r: .42, p: .48, t: .46, tA: .38, rz: o.rz + .18, rx: o.rx + .06, duration: .14, ease: 'power2.out', overwrite: 'auto' }, 0);
-  tl.to(P, { i: .02, m: .06, r: .12, p: .18, t: .12, rz: o.rz - .26, rx: o.rx - .1, duration: .12, ease: 'power3.out' }, .14);
-  tl.to(P, { ...FINGER.deck, ...o, duration: .4, ease: 'power2.inOut' }, .3);
-  const top = deck.children[deck.children.length - 1];
-  tl.call(() => { top.visible = false; }, null, .16);
-  tl.call(() => { top.scale.setScalar(.001); top.visible = true; gsap.to(top.scale, { x: 1, y: 1, z: 1, duration: .3, ease: 'back.out(1.7)' }); }, null, .45);
-}
-
-// the flight is driven every frame from the live source to the live slot, so a page that keeps
-// scrolling (Lenis glide, flick of the wheel) cannot leave the card landing off target
-function flyGhost(card) {
-  const g = document.createElement('div');
-  g.className = 'deal-ghost'; g.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(g);
-  card.classList.add('incoming');
-  const ease = (t) => 1 - Math.pow(1 - t, 3);
-  const t0 = performance.now();
-  let src = throwSource(card);
-  return new Promise((res) => {
-    const step = (now) => {
-      const t = clamp((now - t0) / FLY_MS, 0, 1), e = ease(t);
-      if (t < .35) src = throwSource(card); // follow the hand while the card leaves it
-      const r = card.getBoundingClientRect();
-      const w = r.width, h = r.height;
-      const cx = src.cx + (r.left + w / 2 - src.cx) * e;
-      const cy = src.cy + (r.top + h / 2 - src.cy) * e - Math.sin(Math.PI * e) * Math.min(70, H * .08);
-      const sx = (src.w / w) + (1 - src.w / w) * e, sy = (src.h / h) + (1 - src.h / h) * e;
-      const rot = src.ang * (1 - e) + Math.sin(Math.PI * e) * -6;
-      g.style.width = w + 'px'; g.style.height = h + 'px';
-      g.style.transform = t < 1
-        ? `translate3d(${(cx - w / 2).toFixed(2)}px,${(cy - h / 2).toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`
-        : `translate3d(${r.left}px,${r.top}px,0)`;
-      if (t < 1) { requestAnimationFrame(step); return; }
-      const gr = g.getBoundingClientRect();
-      const d = { dx: gr.left - r.left, dy: gr.top - r.top, dw: gr.width - r.width, dh: gr.height - r.height };
-      g.remove();
-      card.classList.remove('incoming');
-      res(d);
-    };
-    requestAnimationFrame(step);
+  const tl = gsap.timeline({ onComplete: () => { st.shuffling = false; } });
+  tl.to(P, { i: .34, m: .4, r: .46, p: .52, t: .5, tA: .38, rz: o.rz + .2, rx: o.rx + .08, duration: .16, ease: 'power2.out', overwrite: 'auto' }, 0);
+  tl.to(P, { i: .06, m: .1, r: .16, p: .22, t: .2, rz: o.rz - .22, rx: o.rx - .08, duration: .2, ease: 'power3.out' }, .16);
+  tl.to(P, { ...FINGER.deck, ...o, duration: .45, ease: 'power2.inOut' }, .42);
+  const n = deck.children.length;
+  deck.children.forEach((c, k) => {
+    const f = k / (n - 1) - .5;
+    if (!c.userData.home) c.userData.home = { x: c.position.x, y: c.position.y, rz: c.rotation.z };
+    const h = c.userData.home;
+    tl.to(c.rotation, { z: h.rz + f * 1.1, duration: .2, ease: 'power2.out' }, .1 + k * .012);
+    tl.to(c.position, { x: h.x + f * .22, y: h.y + Math.abs(f) * -.06, duration: .2, ease: 'power2.out' }, .1 + k * .012);
+    tl.to(c.rotation, { z: h.rz, duration: .26, ease: 'back.out(1.6)' }, .36 + (n - 1 - k) * .02);
+    tl.to(c.position, { x: h.x, y: h.y, duration: .26, ease: 'back.out(1.6)' }, .36 + (n - 1 - k) * .02);
   });
 }
+// a new order of the project cards, FLIP-animated from where each one was
+let shuffleBusy = false;
+function shuffleCards() {
+  if (!grid || shuffleBusy) return;
+  const cards = $$('.w-grid > .card');
+  if (cards.length < 2) return;
+  let order;
+  do {
+    order = cards.slice();
+    for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+  } while (order.every((c, k) => c === cards[k]));
+  const first = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
+  const tail = grid.querySelector('.also');
+  order.forEach((c) => grid.insertBefore(c, tail));
+  riffle();
+  if (reduce) return;
+  shuffleBusy = true;
+  const DUR = 760;
+  let left = order.length;
+  order.forEach((c, k) => {
+    const a = first.get(c), b = c.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    c.classList.add('shuffling');
+    const lift = (k % 2 ? 1 : -1) * (3 + k);
+    const anim = c.animate([
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - 26}px) rotate(${lift}deg) scale(.96)`, offset: .45 },
+      { transform: 'none' },
+    ], { duration: DUR, delay: k * 24, easing: 'cubic-bezier(.65, 0, .35, 1)' });
+    anim.onfinish = anim.oncancel = () => { c.classList.remove('shuffling'); if (--left === 0) shuffleBusy = false; };
+  });
+}
+if (shuffleBtn) shuffleBtn.addEventListener('click', shuffleCards);
 
-// face down (ST back) -> edge on -> face up
-function turnUp(card) {
-  card.classList.add('turning');
-  const a = card.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(90deg)' }], { duration: 170, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-  a.onfinish = () => {
-    card.classList.remove('undealt');
-    a.cancel();
-    const b = card.animate([
-      { transform: 'perspective(1400px) rotateY(-90deg)' },
-      { transform: 'perspective(1400px) rotateY(6deg)', offset: .7 },
-      { transform: 'perspective(1400px) rotateY(0deg)' },
-    ], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    b.onfinish = () => card.classList.remove('turning');
-  };
-}
-
-const seen = new Set();
-let started = false, flying = 0, lastThrow = -1e9, waitSince = 0, pumpT = 0;
-async function throwCard(card) {
-  card.dataset.dealing = '1';
-  lastThrow = performance.now();
-  flying++;
-  handFlick();
-  const delay = deckHeld() ? 150 : 0;
-  await new Promise((r) => setTimeout(r, delay));
-  const land = await flyGhost(card);
-  flying--;
-  const r = card.getBoundingClientRect(), vis = visibleFrac(r);
-  if (vis < .4) { delete card.dataset.dealing; return; } // scrolled away mid-flight: stays face down, thrown again later
-  dealLog.push({ no: card.querySelector('.c-no').textContent, visible: +vis.toFixed(2), ...Object.fromEntries(Object.entries(land).map(([k, v]) => [k, +v.toFixed(2)])) });
-  turnUp(card);
-}
-function pump() {
-  const left = dealCards.filter((c) => c.classList.contains('undealt') && !c.dataset.dealing);
-  if (!left.length) { clearInterval(pumpT); return; }
-  const now = performance.now();
-  if (now - lastThrow < DEAL_GAP) return;
-  const ready = left.filter((c) => seen.has(c) && visibleFrac(c.getBoundingClientRect()) >= .5);
-  if (!ready.length) { waitSince = 0; return; }
-  // desktop: the hand throws, so it must be on screen; give it a beat to get the deck in hand
-  if (!isMobile() && hand) {
-    if (!handOnScreen()) return;
-    if (!deckHeld()) {
-      if (!waitSince) waitSince = now;
-      if (now - waitSince < 350) return;
-    }
-  }
-  waitSince = 0;
-  throwCard(ready[Math.floor(Math.random() * ready.length)]);
-}
-
-if (dealCards.length && !reduce && 'IntersectionObserver' in window) {
-  dealCards.forEach((c) => c.classList.add('undealt'));
-  addEventListener('beforeprint', () => dealCards.forEach((c) => c.classList.remove('undealt')));
-  const cio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); }), { threshold: [0, .5] });
-  dealCards.forEach((c) => cio.observe(c));
-  // start once the deck reaches 60% down the viewport (about 40% of the screen shows it)
-  const gio = new IntersectionObserver((ents) => {
-    if (started || !ents.some((en) => en.isIntersecting)) return;
-    started = true; gio.disconnect();
-    pumpT = setInterval(pump, 90);
-    pump();
-  }, { rootMargin: '0px 0px -40% 0px' });
-  gio.observe($('.w-grid'));
-}
-window.__deal = { log: dealLog };
+// project cards tilt toward the cursor, with a chrome sheen (mouse only)
+if (!reduce) $$('.card').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--ty', ((x - .5) * 6).toFixed(2) + 'deg');
+    c.style.setProperty('--tx', ((.5 - y) * 5).toFixed(2) + 'deg');
+    c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    c.classList.add('tilt');
+  });
+  c.addEventListener('pointerleave', () => { c.classList.remove('tilt'); c.style.setProperty('--tx', '0deg'); c.style.setProperty('--ty', '0deg'); });
+});
 
 // =============== boot ===============
 function boot() {
   const num = $('.loader-num');
-  let n = 0;
-  const tick = setInterval(() => { n = Math.min(n + 7, 92); num.textContent = String(n).padStart(2, '0'); }, 40);
-  requestAnimationFrame(() => setTimeout(() => {
+  const show = (v) => { num.textContent = String(v).padStart(2, '0'); };
+  // T587: the count climbs visibly on every load, cold or cached: frame by frame up to 64 before the
+  // (blocking) hand build, then on to 100 after it. Reduced motion jumps straight to 100.
+  const countTo = (from, to, done) => {
+    if (reduce) { show(to); done(); return; }
+    let v = from;
+    const step = () => { v = Math.min(v + 2, to); show(v); if (v < to) requestAnimationFrame(step); else done(); };
+    requestAnimationFrame(step);
+  };
+  show(0);
+  countTo(0, 64, () => setTimeout(() => {
     try {
       initHand();
     } catch (err) {
       console.warn('hand failed', err);
     }
-    clearInterval(tick);
-    num.textContent = '100';
+    countTo(64, 100, afterLoad);
+  }, 16));
+  function afterLoad() {
     if (!reduce && !coarse) {
       lenis = new Lenis({ lerp: .1, smoothWheel: true });
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
     }
-    paintCover();
-    if (document.fonts) document.fonts.load('800 54px Syne').then(() => { paintCover(); if (deckTex) { const t = makeCoverTexture(); deckTex.image = t.image; deckTex.needsUpdate = true; } }).catch(() => {});
+    if (document.fonts) document.fonts.load('800 54px Syne').then(() => { if (deckTex) { const t = makeCoverTexture(); deckTex.image = t.image; deckTex.needsUpdate = true; } }).catch(() => {});
     $$('.nav a[href^="#"], .brand').forEach((a) => a.addEventListener('click', (e) => {
       const t = $(a.getAttribute('href')); if (!t) return;
       e.preventDefault();
@@ -894,9 +793,9 @@ function boot() {
         gsap.from('.hero-bottom > *, .hero-top', { y: 24, opacity: 0, duration: 1, stagger: .08, delay: .3, ease: 'power3.out' });
       }
     }, 120);
-  }, 30));
+  }
 }
 boot();
 
 // debug hook for capture scripts
-window.__hand = { deckRect, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
+window.__hand = { shuffleCards, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
