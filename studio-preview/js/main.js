@@ -38,82 +38,67 @@ document.addEventListener("click", (e) => {
 const money = (inr, usd) => `<b data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</b>`;
 const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</span>`;
 
-// ------------------------------------------------------------ hero: the 8 Dec hero, now opening onto the work (preview)
-// Desktop with motion: pin, dive through the headline, then the two scroll beats. Phones, reduced motion,
-// plain view and no GSAP: the static hero plus the .beat section under it.
+// ------------------------------------------------------------ hero: "stir the colour" (T579b)
+// A WebGL fluid (js/fluid.js, reused from portfolio/liquid-gradient) in deep green and olive gold; the pointer or a
+// finger drag stirs it. Reduced motion and plain view never start it: the CSS gradient behind it is the same palette.
+// Phones run a smaller grid at dpr 1; it pauses when the hero is off screen or the tab is hidden.
 (function hero() {
-  const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
-  if (!gsap || !ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
-  root.classList.add("gs");
-  const mm = gsap.matchMedia();
-  mm.add({ desk: "(min-width:861px)", motion: "(prefers-reduced-motion: no-preference)" }, (c) => {
-    const { desk, motion } = c.conditions;
-    if (!(desk && motion) || plain) return;
-    root.classList.add("gs-hero");
-    const probe = document.getElementById("cut-probe");
-    const origin = () => {
-      try { const r = probe.getExtentOfChar(18); if (r.width > 0) return (r.x + r.width / 2) + " " + (r.y + r.height * 0.5); } catch (e) { /* not laid out yet */ }
-      const fs = Math.min(innerWidth * 0.134, innerHeight * 0.29); return (innerWidth * 0.021 + fs * 1.37) + " " + (innerHeight * 0.46 + fs * 0.55);
-    };
-    // film: drawn to a canvas so scrubbing is exact in every browser
-    const cv = document.getElementById("film"), cx = cv.getContext("2d"), N = 1, frames = new Array(N);
-    let shown = -1, want = 0;
-    function nearest(k) { for (let o = 0; o < N; o++) { if (frames[k - o] && frames[k - o].complete && frames[k - o].naturalWidth) return frames[k - o]; if (frames[k + o] && frames[k + o].complete && frames[k + o].naturalWidth) return frames[k + o]; } return null; }
-    function draw(k) {
-      want = k; const im = nearest(k); if (!im) return; if (k === shown && im === frames[k]) return; shown = k;
-      const cw = cv.width, ch = cv.height, s2 = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * s2, h = im.naturalHeight * s2;
-      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
-    }
-    function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; shown = -1; draw(want); }
-    const con = navigator.connection || {}, slow = !!con.saveData || /2g|3g/.test(con.effectiveType || ""), small = innerWidth < 760;
-    let ext = "avif";
-    const fname = () => "assets/hero/" + (small ? "p-hero-m" : "p-hero") + "." + ext;
-    function load() { const step = slow ? N : (small ? 3 : (ext === "avif" ? 1 : 2)); for (let k = 0; k < N; k += step) { if (frames[k]) continue; const im = new Image(); im.decoding = "async"; im.onload = () => { if (Math.abs(k - want) < 4) draw(want); }; im.src = fname(k); frames[k] = im; } }
-    (function first() { const im = new Image(); im.onload = () => { frames[0] = im; draw(want); }; im.onerror = () => { if (ext === "avif") { ext = "webp"; first(); } }; im.src = fname(0); })();
-    const slides = $$(".hw-s"), caps = $$(".hw-c"), hwN = document.getElementById("hwN");
-    let started = false; const start = () => { if (started) return; started = true; load(); slides.forEach((im) => { if (!im.src) im.src = im.dataset.src; }); };
-    addEventListener("scroll", start, { once: true, passive: true }); addEventListener("touchstart", start, { once: true, passive: true });
-    if (document.readyState === "complete") setTimeout(start, 1500); else addEventListener("load", () => setTimeout(start, 1500), { once: true });
-    addEventListener("resize", size); size();
+  const el = $(".hero"), canvas = $("#pool");
+  if (!el || !canvas || reduced || plain) return;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const mobile = low || coarse || innerWidth < 760;
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  // base, upper-left olive glow, right-hand green, lower gold, lower-left deep green
+  const PAL = ["#12261a", "#a39c55", "#417c4c", "#7a6628", "#1d3a26"].map(hex);
+  import("./fluid.js").then(({ createFluid }) => {
+    let fluid;
+    try { fluid = createFluid(canvas, { mobile, reduced: false }); } catch (e) { return; } // no WebGL2: the CSS gradient stays
+    fluid.setPalette(PAL);
+    el.classList.add("gl");
+    let rect = el.getBoundingClientRect();
+    const measure = () => { rect = el.getBoundingClientRect(); };
+    addEventListener("resize", () => { fluid.resize(); measure(); }, { passive: true });
+    addEventListener("scroll", measure, { passive: true });
 
-    gsap.from(".hero-top > *, .hero-foot > *", { y: 14, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: 0.25 });
-    gsap.from(".hero-strip li, .strip-cap", { y: 26, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.08, delay: 0.55 });
-    // fromTo, not from: with the vendored GSAP 3.12.5, invalidateOnRefresh re-reads a from() tween's end value
-    // after it was already rendered, so the beat lines stayed hidden (3.13 on the old page did not do this)
-    // the dive opens on the café, then the work rises into the window: four concept sites, scrubbed by scroll
-    const T = [0.8, 0.92, 1.04];
-    const tl = gsap.timeline({ defaults: { ease: "none" },
-      onUpdate() { const t = tl.time(); const n = 1 + T.filter((x) => t >= x + 0.035).length; if (hwN.textContent !== String(n)) hwN.textContent = n; },
-      scrollTrigger: { trigger: ".hero-pin", start: "top top", end: "+=400%", pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
-    tl.to(".hero-top, .hero-foot, #strip", { autoAlpha: 0, y: -18, duration: 0.05 }, 0)
-      .to("#cut-line", { opacity: 0, duration: 0.06 }, 0)
-      .to("#cut-g", { scale: 64, svgOrigin: origin, ease: "power3.in", duration: 0.36 }, 0)
-      .to("#hero-zoom", { scale: 1, ease: "power2.inOut", duration: 0.26 }, 0.14)
-      .to("#cut-fill", { opacity: 0, duration: 0.1, ease: "power1.in" }, 0.26)
-      .to(".hero-dim", { opacity: 0.5, duration: 0.06 }, 0.34)
-      .set("#say1", { autoAlpha: 1 }, 0.36)
-      .fromTo("#say1 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.02, ease: "power3.out" }, 0.36)
-      .fromTo("#say1 .cap", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.4)
-      .to("#say1", { autoAlpha: 0, y: -24, duration: 0.05 }, 0.5)
-      .to(".hero-dim", { opacity: 0.3, duration: 0.08 }, 0.5)
-      .to("#scrim", { autoAlpha: 1, duration: 0.08 }, 0.5)
-      .set("#work", { autoAlpha: 1 }, 0.54)
-      .fromTo(".hw-frame", { y: () => innerHeight * 0.75, rotation: 2.5, autoAlpha: 0 }, { y: 0, rotation: 0, autoAlpha: 1, duration: 0.14, ease: "power3.out" }, 0.54)
-      .set("#say2", { autoAlpha: 1 }, 0.6)
-      .fromTo("#say2 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.06, ease: "power3.out" }, 0.6)
-      .fromTo("#say2 .after, #say2 .cap", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05, stagger: 0.02, ease: "power2.out" }, 0.7);
-    T.forEach((at, k) => {
-      tl.fromTo(slides[k + 1], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.07, ease: "power2.inOut" }, at)
-        .to(slides[k], { yPercent: -6, duration: 0.07, ease: "power2.inOut" }, at)
-        .to(caps[k], { autoAlpha: 0, y: -8, duration: 0.03 }, at)
-        .fromTo(caps[k + 1], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.04 }, at + 0.035);
-    });
-    tl.to({}, { duration: 0.08 });
-    return () => { root.classList.remove("gs-hero"); removeEventListener("resize", size); };
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
-  addEventListener("load", () => ScrollTrigger.refresh());
+    let px = -1, py = -1, lastT = performance.now(), idle = 99;
+    const push = (x, y, force) => {
+      const u = (x - rect.left) / rect.width, v = 1 - (y - rect.top) / rect.height, now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
+      if (u < 0 || u > 1 || v < 0 || v > 1) { px = -1; return; }
+      if (px >= 0) {
+        const dx = (u - px) / dt, dy = (v - py) / dt, m = Math.hypot(dx, dy), k = Math.min(1, 6 / (m + 0.0001));
+        if (m > 0.01) fluid.splat(u, v, dx * k * 0.55 * force, dy * k * 0.55 * force, mobile ? 0.0035 : 0.0022);
+      }
+      px = u; py = v; lastT = now; idle = 0;
+    };
+    el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") push(e.clientX, e.clientY, 1); }, { passive: true });
+    el.addEventListener("pointerleave", () => { px = -1; }, { passive: true });
+    el.addEventListener("touchstart", (e) => { const t = e.touches[0]; px = -1; if (t) push(t.clientX, t.clientY, 1.4); }, { passive: true });
+    el.addEventListener("touchmove", (e) => { const t = e.touches[0]; if (t) push(t.clientX, t.clientY, 1.4); }, { passive: true });
+    el.addEventListener("touchend", () => { px = -1; }, { passive: true });
+
+    // a slow ghost keeps the pool moving when nobody touches it
+    const t0 = performance.now(); let last = t0, raf = 0, running = false, onScreen = true, gx = 0.5, gy = 0.5;
+    function frame() {
+      raf = requestAnimationFrame(frame);
+      const now = performance.now(), dt = Math.min(0.033, (now - last) / 1000), t = (now - t0) / 1000; last = now;
+      idle += dt;
+      if (idle > 2.5) {
+        const nx = 0.5 + 0.34 * Math.sin(t * 0.21) + 0.1 * Math.sin(t * 0.53), ny = 0.5 + 0.3 * Math.cos(t * 0.17 + 1) + 0.08 * Math.sin(t * 0.41);
+        fluid.splat(nx, ny, (nx - gx) / dt * 0.3, (ny - gy) / dt * 0.3, 0.004);
+        gx = nx; gy = ny;
+      }
+      fluid.step(dt, t);
+    }
+    const sync = () => {
+      const want = onScreen && !document.hidden;
+      if (want && !running) { running = true; last = performance.now(); frame(); }
+      else if (!want && running) { running = false; cancelAnimationFrame(raf); }
+    };
+    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; measure(); sync(); }).observe(el);
+    document.addEventListener("visibilitychange", sync);
+    window.__heroFluid = { get running() { return running; } }; // read by the capture checks
+    sync();
+  }).catch(() => { /* module failed: the CSS gradient stays */ });
 })();
 
 // ------------------------------------------------------------ what I build: one concept build per kind of product, no prices
