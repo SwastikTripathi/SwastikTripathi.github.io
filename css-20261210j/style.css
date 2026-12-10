@@ -349,7 +349,6 @@ body.near-hand { cursor: pointer; }
   .deal-bar { display: flex; position: sticky; top: var(--navh, 64px); z-index: 3; margin: 0; padding: 9px 14px 9px 10px; border-radius: 14px; background: rgba(20, 18, 16, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--faint); align-self: start; }
   .deal-bar .deal-txt::before { display: none; }
 }
-.deal-ghost { position: fixed; left: 0; top: 0; z-index: 7; display: none; pointer-events: none; border-radius: 12px; background: #141210 center / 100% 100% no-repeat; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .85); transform-origin: 50% 50%; will-change: transform; backface-visibility: hidden; }
 .card:focus { outline: none; }
 .card:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
@@ -401,7 +400,7 @@ body.near-hand { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .card-inner { transition: none; } }
 
 /* face down until the hand deals it: the ST card back */
-.card .cover {
+.card .cover, .deal-ghost {
   position: absolute; inset: 0; z-index: 3; border-radius: 18px; pointer-events: none; display: none;
   background:
     radial-gradient(circle at 50% 50%, transparent 0 21%, var(--acc) 21.4% 22%, transparent 22.4%),
@@ -411,6 +410,8 @@ body.near-hand { cursor: pointer; }
     #131110;
   box-shadow: inset 0 0 0 10px #131110, inset 0 0 0 11px rgba(240, 235, 226, .3), 0 30px 60px -30px rgba(0, 0, 0, .8);
 }
-.card .cover::after { content: 'ST'; position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #131110; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -0.05em; color: var(--paper); }
+.card .cover::after, .deal-ghost::after { content: 'ST'; position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #131110; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 40px; letter-spacing: -0.05em; color: var(--paper); }
 .card.undealt .cover { display: block; }
 .card.undealt .card-inner { visibility: hidden; }
+.deal-ghost { inset: auto; position: fixed; left: 0; top: 0; z-index: 7; display: block; transform-origin: 50% 50%; will-change: transform; }
+.card.incoming .cover { visibility: hidden; }

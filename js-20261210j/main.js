@@ -694,12 +694,15 @@ $$('.w-grid .card').forEach((card) => {
 });
 
 // =============== the ST card deals the projects ===============
-// every card starts face down; when the deck scrolls into view the hand deals them
-// one at a time, in a fresh random order each visit, and each one turns face up
+// every card starts face down. When the deck scrolls into view the hand throws them one at a
+// time, picking at random among the cards on screen; a card off screen waits until it is
+// scrolled into view. A card only ever turns face up while you can see it.
 const dealCards = $$('.w-grid .card');
-const DEAL_GAP = 760; // ms between cards
+const DEAL_GAP = 760; // ms between throws
+const FLY_MS = 560;
 const cornerV = new THREE.Vector3();
 const CORNERS = [[-.3, .43], [.3, .43], [.3, -.43], [-.3, -.43]];
+const dealLog = [];
 
 function deckHeld() { return handVisible() && st.stage === 'work' && deck && deckS > .5; }
 // the top card, projected to the screen: centre, size and tilt
@@ -714,13 +717,32 @@ function deckRect() {
     ang: Math.atan2(tx - bx, by - ty) * 180 / Math.PI,
   };
 }
+function handOnScreen() {
+  if (!handVisible() || !st.handPx) return false;
+  const [x, y] = st.handPx;
+  return x > 0 && x < W && y > 0 && y < H;
+}
+// where the thrown card starts, read fresh every frame
+function throwSource(card) {
+  const d = deckRect();
+  if (d) return d;
+  const r = card.getBoundingClientRect();
+  if (handOnScreen()) { const [x, y, s] = st.handPx; return { cx: x, cy: y + s * .3, w: r.width * .3, h: r.height * .3, ang: -12 }; }
+  // phones: the hand is hidden here, so the card rises from the bottom edge
+  return { cx: W / 2, cy: H + r.height * .25, w: r.width * .55, h: r.height * .55, ang: 8 };
+}
+function visibleFrac(r) {
+  const h = Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
+  return r.height ? h / r.height : 0;
+}
 
-// a quick wrist flick per card, then back to holding the deck
+// a quick wrist flick per throw, then back to holding the deck
 function handFlick() {
+  if (!deckHeld()) return;
   st.dealing = true;
   busyFor(DEAL_GAP + 120);
   const o = STAGES.work.o;
-  const tl = gsap.timeline();
+  const tl = gsap.timeline({ onComplete: () => { st.dealing = false; } });
   tl.to(P, { i: .3, m: .36, r: .42, p: .48, t: .46, tA: .38, rz: o.rz + .18, rx: o.rx + .06, duration: .14, ease: 'power2.out', overwrite: 'auto' }, 0);
   tl.to(P, { i: .02, m: .06, r: .12, p: .18, t: .12, rz: o.rz - .26, rx: o.rx - .1, duration: .12, ease: 'power3.out' }, .14);
   tl.to(P, { ...FINGER.deck, ...o, duration: .4, ease: 'power2.inOut' }, .3);
@@ -729,74 +751,107 @@ function handFlick() {
   tl.call(() => { top.scale.setScalar(.001); top.visible = true; gsap.to(top.scale, { x: 1, y: 1, z: 1, duration: .3, ease: 'back.out(1.7)' }); }, null, .45);
 }
 
-function inView(r) { return r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; }
-function flyGhost(src, card) {
+// the flight is driven every frame from the live source to the live slot, so a page that keeps
+// scrolling (Lenis glide, flick of the wheel) cannot leave the card landing off target
+function flyGhost(card) {
   const g = document.createElement('div');
   g.className = 'deal-ghost'; g.setAttribute('aria-hidden', 'true');
-  if (coverURL) g.style.backgroundImage = `url(${coverURL})`;
   document.body.appendChild(g);
-  const t = card.getBoundingClientRect(), w = t.width, h = t.height;
-  g.style.width = w + 'px'; g.style.height = h + 'px'; g.style.display = 'block';
-  const sx0 = src.w / w, sy0 = src.h / h;
-  const x0 = src.cx - w / 2, y0 = src.cy - h / 2, x1 = t.left, y1 = t.top;
-  const mx = x0 + (x1 - x0) * .55, my = Math.min(y0, y1) + (y1 - y0) * .3 - Math.min(80, H * .09);
-  const tf = (x, y, r, sx, sy) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-  const anim = g.animate([
-    { transform: tf(x0, y0, src.ang, sx0, sy0) },
-    { transform: tf(mx, my, src.ang * .3 - 7, sx0 + (1 - sx0) * .5, sy0 + (1 - sy0) * .5), offset: .55 },
-    { transform: tf(x1, y1, 0, 1, 1) },
-  ], { duration: 520, easing: 'cubic-bezier(.33,.6,.3,1)', fill: 'forwards' });
-  return new Promise((res) => { anim.onfinish = () => { g.remove(); res(); }; });
+  card.classList.add('incoming');
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const t0 = performance.now();
+  let src = throwSource(card);
+  return new Promise((res) => {
+    const step = (now) => {
+      const t = clamp((now - t0) / FLY_MS, 0, 1), e = ease(t);
+      if (t < .35) src = throwSource(card); // follow the hand while the card leaves it
+      const r = card.getBoundingClientRect();
+      const w = r.width, h = r.height;
+      const cx = src.cx + (r.left + w / 2 - src.cx) * e;
+      const cy = src.cy + (r.top + h / 2 - src.cy) * e - Math.sin(Math.PI * e) * Math.min(70, H * .08);
+      const sx = (src.w / w) + (1 - src.w / w) * e, sy = (src.h / h) + (1 - src.h / h) * e;
+      const rot = src.ang * (1 - e) + Math.sin(Math.PI * e) * -6;
+      g.style.width = w + 'px'; g.style.height = h + 'px';
+      g.style.transform = t < 1
+        ? `translate3d(${(cx - w / 2).toFixed(2)}px,${(cy - h / 2).toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`
+        : `translate3d(${r.left}px,${r.top}px,0)`;
+      if (t < 1) { requestAnimationFrame(step); return; }
+      const gr = g.getBoundingClientRect();
+      const d = { dx: gr.left - r.left, dy: gr.top - r.top, dw: gr.width - r.width, dh: gr.height - r.height };
+      g.remove();
+      card.classList.remove('incoming');
+      res(d);
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 // face down (ST back) -> edge on -> face up
 function turnUp(card) {
+  card.classList.add('turning');
   const a = card.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(90deg)' }], { duration: 170, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
   a.onfinish = () => {
     card.classList.remove('undealt');
     a.cancel();
-    card.animate([
+    const b = card.animate([
       { transform: 'perspective(1400px) rotateY(-90deg)' },
       { transform: 'perspective(1400px) rotateY(6deg)', offset: .7 },
       { transform: 'perspective(1400px) rotateY(0deg)' },
     ], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    b.onfinish = () => card.classList.remove('turning');
   };
 }
-function dealOne(card) {
-  const r = card.getBoundingClientRect();
-  const src = deckHeld() && inView(r) ? deckRect() : null;
-  if (src) {
-    handFlick();
-    setTimeout(() => flyGhost(src, card).then(() => turnUp(card)), 160);
-  } else turnUp(card);
-}
 
-let dealt = false;
-function dealAll() {
-  if (dealt) return;
-  dealt = true;
-  const order = dealCards.slice();
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  order.forEach((card, k) => setTimeout(() => dealOne(card), k * DEAL_GAP));
-  setTimeout(() => { st.dealing = false; }, order.length * DEAL_GAP + 400);
+const seen = new Set();
+let started = false, flying = 0, lastThrow = -1e9, waitSince = 0, pumpT = 0;
+async function throwCard(card) {
+  card.dataset.dealing = '1';
+  lastThrow = performance.now();
+  flying++;
+  handFlick();
+  const delay = deckHeld() ? 150 : 0;
+  await new Promise((r) => setTimeout(r, delay));
+  const land = await flyGhost(card);
+  flying--;
+  const r = card.getBoundingClientRect(), vis = visibleFrac(r);
+  if (vis < .4) { delete card.dataset.dealing; return; } // scrolled away mid-flight: stays face down, thrown again later
+  dealLog.push({ no: card.querySelector('.c-no').textContent, visible: +vis.toFixed(2), ...Object.fromEntries(Object.entries(land).map(([k, v]) => [k, +v.toFixed(2)])) });
+  turnUp(card);
+}
+function pump() {
+  const left = dealCards.filter((c) => c.classList.contains('undealt') && !c.dataset.dealing);
+  if (!left.length) { clearInterval(pumpT); return; }
+  const now = performance.now();
+  if (now - lastThrow < DEAL_GAP) return;
+  const ready = left.filter((c) => seen.has(c) && visibleFrac(c.getBoundingClientRect()) >= .5);
+  if (!ready.length) { waitSince = 0; return; }
+  // desktop: the hand throws, so it must be on screen; give it a beat to get the deck in hand
+  if (!isMobile() && hand) {
+    if (!handOnScreen()) return;
+    if (!deckHeld()) {
+      if (!waitSince) waitSince = now;
+      if (now - waitSince < 350) return;
+    }
+  }
+  waitSince = 0;
+  throwCard(ready[Math.floor(Math.random() * ready.length)]);
 }
 
 if (dealCards.length && !reduce && 'IntersectionObserver' in window) {
   dealCards.forEach((c) => c.classList.add('undealt'));
   addEventListener('beforeprint', () => dealCards.forEach((c) => c.classList.remove('undealt')));
-  const dio = new IntersectionObserver((ents) => {
-    if (!ents.some((en) => en.isIntersecting)) return;
-    dio.disconnect();
-    // give the hand a moment to settle with the deck in its palm (desktop); phones deal straight away
-    const t0 = performance.now();
-    const wait = () => {
-      const ready = !handVisible() || isMobile() || (deckHeld() && deckS > .9 && poseMode === 'stage');
-      if (ready || performance.now() - t0 > 1600) dealAll(); else requestAnimationFrame(wait);
-    };
-    setTimeout(wait, 200);
-  }, { threshold: .3 });
-  dio.observe(dealCards[0]);
+  const cio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); }), { threshold: [0, .5] });
+  dealCards.forEach((c) => cio.observe(c));
+  // start once the deck reaches 60% down the viewport (about 40% of the screen shows it)
+  const gio = new IntersectionObserver((ents) => {
+    if (started || !ents.some((en) => en.isIntersecting)) return;
+    started = true; gio.disconnect();
+    pumpT = setInterval(pump, 90);
+    pump();
+  }, { rootMargin: '0px 0px -40% 0px' });
+  gio.observe($('.w-grid'));
 }
+window.__deal = { log: dealLog };
 
 // =============== boot ===============
 function boot() {
@@ -844,4 +899,4 @@ function boot() {
 boot();
 
 // debug hook for capture scripts
-window.__hand = { dealAll, deckRect, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
+window.__hand = { deckRect, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
