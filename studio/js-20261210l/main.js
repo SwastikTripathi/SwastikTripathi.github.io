@@ -38,8 +38,70 @@ document.addEventListener("click", (e) => {
 const money = (inr, usd) => `<b data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</b>`;
 const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">${esc(inr)}</span>`;
 
-// ------------------------------------------------------------ hero: text only, fades in once
-if (reduced || plain) root.classList.add("comp-in"); else requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("comp-in")));
+// ------------------------------------------------------------ hero: the green site's 8 Dec hero, ported as is
+// Desktop with motion: pin, dive through the headline, then the two scroll beats. Phones, reduced motion,
+// plain view and no GSAP: the static hero plus the .beat section under it.
+(function hero() {
+  const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  if (!gsap || !ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  root.classList.add("gs");
+  const mm = gsap.matchMedia();
+  mm.add({ desk: "(min-width:861px)", motion: "(prefers-reduced-motion: no-preference)" }, (c) => {
+    const { desk, motion } = c.conditions;
+    if (!(desk && motion) || plain) return;
+    root.classList.add("gs-hero");
+    const probe = document.getElementById("cut-probe");
+    const origin = () => {
+      try { const r = probe.getExtentOfChar(18); if (r.width > 0) return (r.x + r.width / 2) + " " + (r.y + r.height * 0.5); } catch (e) { /* not laid out yet */ }
+      const fs = Math.min(innerWidth * 0.134, innerHeight * 0.29); return (innerWidth * 0.021 + fs * 1.37) + " " + (innerHeight * 0.46 + fs * 0.55);
+    };
+    // film: drawn to a canvas so scrubbing is exact in every browser
+    const cv = document.getElementById("film"), cx = cv.getContext("2d"), N = 1, frames = new Array(N);
+    let shown = -1, want = 0;
+    function nearest(k) { for (let o = 0; o < N; o++) { if (frames[k - o] && frames[k - o].complete && frames[k - o].naturalWidth) return frames[k - o]; if (frames[k + o] && frames[k + o].complete && frames[k + o].naturalWidth) return frames[k + o]; } return null; }
+    function draw(k) {
+      want = k; const im = nearest(k); if (!im) return; if (k === shown && im === frames[k]) return; shown = k;
+      const cw = cv.width, ch = cv.height, s2 = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * s2, h = im.naturalHeight * s2;
+      cx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    }
+    function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; shown = -1; draw(want); }
+    const con = navigator.connection || {}, slow = !!con.saveData || /2g|3g/.test(con.effectiveType || ""), small = innerWidth < 760;
+    let ext = "avif";
+    const fname = () => "assets/hero/" + (small ? "p-hero-m" : "p-hero") + "." + ext;
+    function load() { const step = slow ? N : (small ? 3 : (ext === "avif" ? 1 : 2)); for (let k = 0; k < N; k += step) { if (frames[k]) continue; const im = new Image(); im.decoding = "async"; im.onload = () => { if (Math.abs(k - want) < 4) draw(want); }; im.src = fname(k); frames[k] = im; } }
+    (function first() { const im = new Image(); im.onload = () => { frames[0] = im; draw(want); }; im.onerror = () => { if (ext === "avif") { ext = "webp"; first(); } }; im.src = fname(0); })();
+    let started = false; const start = () => { if (started) return; started = true; load(); };
+    addEventListener("scroll", start, { once: true, passive: true }); addEventListener("touchstart", start, { once: true, passive: true });
+    if (document.readyState === "complete") setTimeout(start, 1500); else addEventListener("load", () => setTimeout(start, 1500), { once: true });
+    addEventListener("resize", size); size();
+
+    gsap.from(".hero-top > *, .hero-foot > *", { y: 14, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: 0.25 });
+    // fromTo, not from: with the vendored GSAP 3.12.5, invalidateOnRefresh re-reads a from() tween's end value
+    // after it was already rendered, so the beat lines stayed hidden (3.13 on the old page did not do this)
+    const tl = gsap.timeline({ defaults: { ease: "none" },
+      scrollTrigger: { trigger: ".hero-pin", start: "top top", end: "+=280%", pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+    tl.to(".hero-top, .hero-foot", { autoAlpha: 0, y: -18, duration: 0.05 }, 0)
+      .to("#cut-line", { opacity: 0, duration: 0.06 }, 0)
+      .to("#cut-g", { scale: 64, svgOrigin: origin, ease: "power3.in", duration: 0.36 }, 0)
+      .to("#hero-zoom", { scale: 1, ease: "power2.inOut", duration: 0.26 }, 0.14)
+      .to("#cut-fill", { opacity: 0, duration: 0.1, ease: "power1.in" }, 0.26)
+      .to(".hero-dim", { opacity: 0.5, duration: 0.06 }, 0.34)
+      .set("#say1", { autoAlpha: 1 }, 0.36)
+      .fromTo("#say1 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.02, ease: "power3.out" }, 0.36)
+      .fromTo("#say1 .cap", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.4)
+      .to("#say1", { autoAlpha: 0, y: -24, duration: 0.05 }, 0.5)
+      .to(".hero-dim", { opacity: 0.3, duration: 0.08 }, 0.5)
+      .to("#scrim", { autoAlpha: 1, duration: 0.08 }, 0.5)
+      .set("#say2", { autoAlpha: 1 }, 0.58)
+      .fromTo("#say2 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 0.07, stagger: 0.08, ease: "power3.out" }, 0.58)
+      .fromTo("#say2 .after, #say2 .cap", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05, stagger: 0.02, ease: "power2.out" }, 0.78)
+      .to({}, { duration: 0.04 });
+    return () => { root.classList.remove("gs-hero"); removeEventListener("resize", size); };
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
 
 // ------------------------------------------------------------ what I build: one concept build per kind of product, no prices
 {
@@ -321,23 +383,6 @@ applyCur();
   info.addEventListener("click", (e) => { const g = e.target.closest("[data-get]"); if (g) getOne(g.dataset.get); });
   dots.addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; di = +b.dataset.d; render(true); arm(); });
   render(false);
-})();
-
-// ------------------------------------------------------------ hero: one quiet framed concept site, crossfading slowly
-(function heroPeek() {
-  const fig = $("#heroPeek"); if (!fig) return;
-  const pick = ["skin-clinic", "coaching-centre", "audio-shop"].map((s) => demoBySlug[s]).filter(Boolean);
-  const list = pick.length === 3 ? pick : DEMOS.slice(0, 3);
-  fig.innerHTML = `<div class="frame"><div class="tb"><i></i><i></i><i></i></div><div class="hp-scr">${list.map((d, i) => `<img src="${d.thumb}" alt="${esc(d.brand)}, a concept site" width="960" height="600"${i ? "" : ' class="on"'}>`).join("")}</div></div><figcaption>${list.map((d, i) => `<span${i ? "" : ' class="on"'}><span class="label">Concept site</span> ${esc(d.brand)} · ${esc(d.type)}</span>`).join("")}</figcaption>`;
-  if (reduced || plain) return;
-  let i = 0;
-  setInterval(() => {
-    if (document.hidden || scrollY > innerHeight) return;
-    const ims = $$(".hp-scr img", fig), caps = $$("figcaption > span", fig);
-    ims[i].classList.toggle("on", false); caps[i].classList.toggle("on", false);
-    i = (i + 1) % ims.length;
-    ims[i].classList.add("on"); caps[i].classList.add("on");
-  }, 6000);
 })();
 
 window.__studio = { getOne, preset };

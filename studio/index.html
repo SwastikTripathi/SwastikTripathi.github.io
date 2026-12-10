@@ -9,7 +9,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23133621'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23f4d96c' font-family='Arial' font-weight='700'%3EST%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
 <link rel="stylesheet" href="../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
-<link rel="stylesheet" href="css-20261210k/style.css">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/hanken-grotesk-var.woff2" crossorigin>
+<link rel="preload" as="image" href="assets/hero/p-hero.avif" type="image/avif" media="(min-width:761px)"><link rel="preload" as="image" href="assets/hero/p-hero-m.avif" type="image/avif" media="(max-width:760px)">
+<link rel="stylesheet" href="css-20261210l/style.css">
 <script>
   // mode flags before first paint. low: phones and low-power devices get no WebGL and no autoplay.
   (function () {
@@ -35,23 +37,51 @@
 </div>
 <a class="fab" id="fab" href="#contact">Get a free audit <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
 
-<header class="hero hero-text" id="top">
-  <div class="hero-in">
+<header class="hero" id="top">
+  <div class="hero-pin">
+    <div class="hero-zoom" id="hero-zoom"><picture class="pic"><source media="(max-width:760px)" type="image/avif" srcset="assets/hero/p-hero-m.avif"><source media="(max-width:760px)" type="image/webp" srcset="assets/hero/p-hero-m.webp"><source type="image/avif" srcset="assets/hero/p-hero.avif"><img class="hero-photo" src="assets/hero/p-hero.webp" alt="" width="2400" height="1600" fetchpriority="high"></picture></div>
+    <canvas class="hero-film" id="film" aria-hidden="true"></canvas>
+    <svg class="hero-mask" aria-hidden="true" focusable="false">
+      <defs><mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#fff"/>
+        <g id="cut-g" fill="#000">
+          <text class="cut-d" y="46%"><tspan x="2.1%">More customers,</tspan><tspan x="2.1%" dy=".9em">built in.</tspan></text>
+          <text class="cut-m" y="33%"><tspan x="4%">More</tspan><tspan x="4%" dy=".9em">customers,</tspan><tspan x="4%" dy=".9em">built in.</tspan></text>
+        </g>
+      </mask></defs>
+      <rect id="cut-fill" width="100%" height="100%" mask="url(#cut)"/>
+      <g id="cut-line" fill="none" stroke="#f4d96c" stroke-width="1.2" stroke-opacity=".55">
+        <text class="cut-d" y="46%"><tspan x="2.1%">More customers,</tspan><tspan x="2.1%" dy=".9em">built in.</tspan></text>
+        <text class="cut-m" y="33%"><tspan x="4%">More</tspan><tspan x="4%" dy=".9em">customers,</tspan><tspan x="4%" dy=".9em">built in.</tspan></text>
+      </g>
+      <text id="cut-probe" class="cut-d" y="46%" visibility="hidden"><tspan x="2.1%">More customers,</tspan><tspan x="2.1%" dy=".9em">built in.</tspan></text>
+    </svg>
+    <div class="hero-dim"></div>
+    <div class="hero-scrim" id="scrim"></div>
+    <h1>More customers,<br>built in.</h1>
+    <div class="hero-say" id="say1" aria-hidden="true">
+      <p class="big"><span class="ln"><span>India runs on</span></span><span class="ln"><span>small businesses.</span></span></p>
+      <span class="cap">A café in Thrissur, Kerala</span>
+    </div>
+    <div class="hero-say" id="say2" aria-hidden="true">
+      <p class="big"><span class="ln"><span>Every business has customers searching.</span></span><span class="ln"><span>Not every business can be found.</span></span></p>
+      <p class="after">That's who I build for: websites, shops and assistants that bring them more customers.</p>
+      <span class="cap">A café in Thrissur, Kerala</span>
+    </div>
     <div class="hero-top">
       <a class="who" href="#top"><b>Swastik Tripathi</b><span>Independent builder · Bengaluru</span></a>
       <nav aria-label="Main"><a href="#leaks">Leaks</a><a href="#plans">Plans</a><a href="#proof">Proof</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
     </div>
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="kick">AI · Growth · Product</p>
-        <h1>Business solutions and products that bring you more customers.</h1>
-        <p class="lede">Websites, online shops, WhatsApp assistants and custom tools, designed and built end to end for your business. Live in as little as 7 days.</p>
-        <div class="acts"><a class="btn" href="#plans">See what I build <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="#audit">Get a free audit</a></div>
-      </div>
-      <figure class="hero-peek" id="heroPeek" aria-label="Concept sites I built"></figure>
+    <div class="hero-foot">
+      <p class="lede">I build websites, online shops, course portals and WhatsApp assistants that bring small businesses more enquiries, orders and students. Every project gets my best work: the kind clients come back for. Live in as little as 7 days.</p>
+      <div class="acts"><a class="btn" href="#audit">Get a free audit <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="link" href="#proof">See the work</a></div>
     </div>
   </div>
 </header>
+<section class="beat" aria-labelledby="beat-h">
+  <picture class="pic"><source media="(max-width:760px)" type="image/avif" srcset="assets/hero/p-hero-m.avif"><source media="(max-width:760px)" type="image/webp" srcset="assets/hero/p-hero-m.webp"><source type="image/avif" srcset="assets/hero/p-hero.avif"><img class="beat-photo" src="assets/hero/p-hero.webp" alt="" width="2400" height="1600" loading="lazy"></picture>
+  <div><h2 id="beat-h">India runs on small businesses.</h2><p>Every business has customers searching for it. Not every business can be found online. That's who I build for.</p><span class="cap">A café in Thrissur, Kerala</span></div>
+</section>
 
 <main>
 <section class="leaks" id="leaks" aria-labelledby="leaksH">
@@ -162,10 +192,12 @@
 
 <footer class="foot">
   <p><b>Swastik Tripathi</b> · Independent builder · Bengaluru, India</p>
-  <p class="credits">Concept sites are designed for made-up businesses and are not client work. Images in "Proof we ship" are real screenshots of each product, shown on sample data. <button type="button" class="link" id="plainToggle">Plain view: no effects</button></p>
+  <p class="credits">Concept sites are designed for made-up businesses and are not client work. Images in "Proof we ship" are real screenshots of each product, shown on sample data. Opening photo via <a href="https://www.pexels.com/license/">Pexels</a> (free to use, no attribution required): a café in Thrissur, Kerala. <button type="button" class="link" id="plainToggle">Plain view: no effects</button></p>
 </footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
-<script type="module" src="js-20261210k/main.js"></script>
+<script src="../_shared/node_modules/gsap/dist/gsap.min.js" defer></script>
+<script src="../_shared/node_modules/gsap/dist/ScrollTrigger.min.js" defer></script>
+<script type="module" src="js-20261210l/main.js"></script>
 </body>
 </html>
