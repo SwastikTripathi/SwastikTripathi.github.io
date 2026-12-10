@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bounceback Physio · Physiotherapy and sports injury clinic in JP Nagar, Bengaluru</title>
+  <meta name="description" content="Bounceback is a physiotherapy and sports injury clinic in JP Nagar, Bengaluru. Back and neck pain, frozen shoulder, knee and ACL rehab, ankle sprains. Session packages in rupees. Book an assessment online.">
+  <meta name="theme-color" content="#07050c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%235b0f86'/%3E%3Cstop offset='.5' stop-color='%23e0322f'/%3E%3Cstop offset='1' stop-color='%23ffc928'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='%2307050c'/%3E%3Ccircle cx='32' cy='14' r='6' fill='url(%23g)'/%3E%3Cpath d='M22 24h20l-3 20h-14z' fill='url(%23g)'/%3E%3Cpath d='M26 44l-2 14M38 44l2 14' stroke='url(%23g)' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/space-grotesk/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#conditions">Skip to content</a>
+
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <p class="l-k"><span class="rec"></span>Thermal assessment</p>
+      <p class="l-t">Calibrating <span id="lpct">000</span></p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="Bounceback Physio, back to top"><b>BB</b><span>Bounceback Physio</span></a>
+    <div class="top-mid" aria-hidden="true"><span class="rec"></span><span>Assessment</span><span class="sep">/</span><span>Ironbow</span><span class="sep">/</span><span id="clock">00:00:00.0</span></div>
+    <nav class="top-nav" aria-label="Site">
+      <a href="#conditions">Conditions</a>
+      <a href="#packages">Packages</a>
+      <a href="#book" class="hot-btn">Book</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero" class="hero" aria-labelledby="h-hero">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <div id="cross" class="cross" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 6v14M32 44v14M6 32h14M44 32h14" stroke="currentColor" stroke-width="1"/></svg>
+        <span class="cross-l"><b id="spTag">SP1</b> <span id="spVal">00.0</span>°C</span>
+      </div>
+
+      <div class="pins" id="pins" role="group" aria-label="Pain points on the body. Choose one to see how we treat it."></div>
+
+      <div class="scale" aria-hidden="true">
+        <span class="sc-max"><span id="scMax">00.0</span>°</span>
+        <div class="sc-bar"><i id="scTick"></i></div>
+        <span class="sc-min"><span id="scMin">00.0</span>°</span>
+        <span class="sc-u">°C</span>
+      </div>
+
+      <div class="hero-copy">
+        <p class="kicker">Physiotherapy &middot; Sports injury &middot; JP Nagar, Bengaluru</p>
+        <h1 id="h-hero" class="hero-h">Find the pain.<br><span class="hot-txt">Fix the cause.</span></h1>
+        <p class="intro">One-to-one physiotherapy with a physio who assesses you properly, explains what is going on, and gets you back to your desk, your run or your game.</p>
+        <div class="panel" id="panel" aria-live="polite">
+          <p class="p-k"><span class="sdot" aria-hidden="true"></span><span id="pKey">Lower back</span></p>
+          <h2 class="p-t" id="pTitle">Lower back pain and slipped disc</h2>
+          <p class="p-d" id="pDesc"></p>
+          <p class="p-m"><span id="pPlan"></span><b id="pPrice"></b></p>
+        </div>
+        <div class="cta">
+          <a class="btn btn-hot" href="#book">Book an assessment &middot; &#8377;900</a>
+          <a class="btn" href="#packages">See packages</a>
+        </div>
+      </div>
+
+      <div class="readout" aria-hidden="true">
+        <span><i>Max</i><b id="roMax">00.0</b></span>
+        <span><i>Avg</i><b id="roAvg">00.0</b></span>
+        <span class="ro-hint"><span class="desk">Tap a hot spot, or move across the body to map your pain</span><span class="touch">Tap a hot spot to see how we treat it</span></span>
+      </div>
+    </section>
+
+    <div id="sections">
+      <section id="conditions" class="sec" aria-labelledby="h-cond" tabindex="-1">
+        <div class="s-head"><span class="s-idx">01</span><span class="s-lab">Conditions</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">What we treat most</span></div>
+        <h2 id="h-cond" class="s-title warm">Where it hurts, and what we do about it</h2>
+        <ol class="readings" id="condList"></ol>
+      </section>
+
+      <section id="packages" class="sec" aria-labelledby="h-pk" tabindex="-1">
+        <div class="s-head"><span class="s-idx">02</span><span class="s-lab">Packages</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Prices in rupees, GST included</span></div>
+        <h2 id="h-pk" class="s-title warm">Pay per session, or save with a plan</h2>
+        <div class="pkgs">
+          <article class="pkg">
+            <p class="pk-k">Start here</p>
+            <h3>Assessment</h3>
+            <p class="pk-p">&#8377;900 <small>one visit</small></p>
+            <ul><li>45 minutes, one-to-one</li><li>Movement and strength tests</li><li>Diagnosis and a written plan</li><li>First treatment in the same visit</li></ul>
+            <a class="btn" href="#book" data-pick="Assessment">Book assessment</a>
+          </article>
+          <article class="pkg hot">
+            <p class="pk-k">Most chosen</p>
+            <h3>Recovery 8</h3>
+            <p class="pk-p">&#8377;7,200 <small>8 sessions, &#8377;900 each</small></p>
+            <ul><li>For back, neck and shoulder pain</li><li>Manual therapy and exercise</li><li>Home programme on your phone</li><li>Valid for 10 weeks</li></ul>
+            <a class="btn btn-hot" href="#book" data-pick="Recovery 8">Choose Recovery 8</a>
+          </article>
+          <article class="pkg">
+            <p class="pk-k">Athletes</p>
+            <h3>Sports rehab 12</h3>
+            <p class="pk-p">&#8377;12,600 <small>12 sessions, &#8377;1,050 each</small></p>
+            <ul><li>ACL, ankle and hamstring rehab</li><li>Strength and return-to-sport tests</li><li>Gym floor access during sessions</li><li>Valid for 16 weeks</li></ul>
+            <a class="btn" href="#book" data-pick="Sports rehab 12">Choose Sports rehab 12</a>
+          </article>
+        </div>
+        <ul class="extras">
+          <li><span>Single session</span><b>&#8377;1,100</b></li>
+          <li><span>Dry needling, add-on</span><b>&#8377;500</b></li>
+          <li><span>Home visit, within 6 km</span><b>&#8377;1,500</b></li>
+          <li><span>Desk ergonomics review, video call</span><b>&#8377;700</b></li>
+        </ul>
+      </section>
+
+      <section id="team" class="sec" aria-labelledby="h-team" tabindex="-1">
+        <div class="s-head"><span class="s-idx">03</span><span class="s-lab">Physiotherapists</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Same physio every visit</span></div>
+        <h2 id="h-team" class="s-title warm">Who will treat you</h2>
+        <div class="projects">
+          <article class="proj">
+            <div class="pj-meta"><span class="pj-idx">03.01</span><span>Founder</span><span>12 years</span></div>
+            <figure class="pj-thermo"><canvas data-code="RN" data-seed="2" aria-hidden="true"></canvas><figcaption aria-hidden="true"><span>Thermal monogram</span><span>RN</span></figcaption></figure>
+            <div class="pj-main"><h3 class="pj-title">Dr. Rahul Nair</h3><p class="pj-role">Physiotherapist &middot; BPT, MPT Sports &middot; Certified strength coach</p><p class="pj-tag">Has looked after club cricketers, marathoners and a lot of weekend footballers.</p></div>
+            <div class="pj-side"><p class="pj-blurb">Rahul leads sports rehab: ACL reconstruction, ankle instability, runner's knee and shoulder injuries in throwers. He tests before he discharges, so you go back to sport with numbers, not guesses.</p><ul class="pj-stack"><li>ACL rehab</li><li>Running injuries</li><li>Malayalam, English, Kannada</li></ul></div>
+          </article>
+          <article class="proj">
+            <div class="pj-meta"><span class="pj-idx">03.02</span><span>Senior physio</span><span>9 years</span></div>
+            <figure class="pj-thermo"><canvas data-code="SI" data-seed="5" aria-hidden="true"></canvas><figcaption aria-hidden="true"><span>Thermal monogram</span><span>SI</span></figcaption></figure>
+            <div class="pj-main"><h3 class="pj-title">Dr. Sneha Iyer</h3><p class="pj-role">Physiotherapist &middot; BPT, MPT Musculoskeletal &middot; Manual therapy</p><p class="pj-tag">The person to see if your back has been bad for a year and nobody has explained why.</p></div>
+            <div class="pj-side"><p class="pj-blurb">Sneha treats spine, neck and shoulder problems, post-surgery rehab and pain from long desk days. Calm hands, clear explanations, and a home programme you will actually do.</p><ul class="pj-stack"><li>Back and neck pain</li><li>Frozen shoulder</li><li>Tamil, English, Hindi</li></ul></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="how" class="sec" aria-labelledby="h-how" tabindex="-1">
+        <div class="s-head"><span class="s-idx">04</span><span class="s-lab">How rehab works</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Four stages</span></div>
+        <h2 id="h-how" class="s-title warm">From hot spot to back to normal</h2>
+        <ol class="log">
+          <li><span class="lg-dot" style="--c:#ffc928" aria-hidden="true"></span><span class="lg-w">Week 1</span><span class="lg-t">Assessment: history, movement tests, strength, and a clear diagnosis.</span></li>
+          <li><span class="lg-dot" style="--c:#e0322f" aria-hidden="true"></span><span class="lg-w">Weeks 1 to 3</span><span class="lg-t">Calm it down: manual therapy, taping or needling, and the right amount of movement.</span></li>
+          <li><span class="lg-dot" style="--c:#a3137d" aria-hidden="true"></span><span class="lg-w">Weeks 3 to 8</span><span class="lg-t">Build it up: progressive strength work, so the pain does not come back next month.</span></li>
+          <li><span class="lg-dot" style="--c:#5b0f86" aria-hidden="true"></span><span class="lg-w">Discharge</span><span class="lg-t">Return to work or sport, tested and measured, with a plan to keep going on your own.</span></li>
+        </ol>
+      </section>
+
+      <section id="book" class="sec" aria-labelledby="h-book" tabindex="-1">
+        <div class="s-head"><span class="s-idx">05</span><span class="s-lab">Appointments</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Confirmed on WhatsApp</span></div>
+        <h2 id="h-book" class="s-title warm">Book a session</h2>
+        <div class="book-wrap">
+          <aside class="book-side">
+            <p>New to Bounceback? Start with an assessment. Wear loose clothes, bring any scans or reports, and come ten minutes early.</p>
+            <ul><li>Early slots from 7 am for people who work</li><li>Free rescheduling up to 6 hours before</li><li>Doctor's referral not needed</li></ul>
+            <p class="small">This is a demo site. The form confirms on this page only and sends nothing anywhere.</p>
+          </aside>
+          <form class="booker" id="booker" novalidate>
+            <ol class="bk-steps" aria-hidden="true"><li class="on">Where</li><li>Plan</li><li>Slot</li><li>You</li></ol>
+            <fieldset class="bk-pane on" data-step="0">
+              <legend>Where does it hurt?</legend>
+              <div class="chips" id="bkArea"></div>
+            </fieldset>
+            <fieldset class="bk-pane" data-step="1">
+              <legend>What would you like to book?</legend>
+              <div class="chips" id="bkConcern"></div>
+            </fieldset>
+            <fieldset class="bk-pane" data-step="2">
+              <legend>Pick a day and time</legend>
+              <div class="days" id="bkDays"></div>
+              <div class="slots" id="bkSlots"></div>
+            </fieldset>
+            <fieldset class="bk-pane" data-step="3">
+              <legend>Your details</legend>
+              <label>Full name<input name="name" autocomplete="name" placeholder="Your name"></label>
+              <label>Mobile number<input name="phone" inputmode="tel" autocomplete="tel" placeholder="98XXX XXXXX"></label>
+              <label>How long has it hurt?<select name="since"><option>Less than 2 weeks</option><option>2 to 6 weeks</option><option>More than 6 weeks</option><option>After surgery</option></select></label>
+            </fieldset>
+            <div class="bk-pane done" data-step="4" role="status" aria-live="polite">
+              <p class="kicker">Request logged</p>
+              <h3>See you at the clinic</h3>
+              <p id="bkSummary"></p>
+              <p class="small">Demo only: nothing was sent. The real clinic would confirm this slot on WhatsApp.</p>
+              <button type="button" class="btn" id="bkAgain">Book another</button>
+            </div>
+            <div class="bk-nav">
+              <button type="button" class="btn" id="bkBack" disabled>Back</button>
+              <p class="bk-err" id="bkErr" role="alert"></p>
+              <button type="button" class="btn btn-hot" id="bkNext">Continue</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="faq" class="sec" aria-labelledby="h-faq" tabindex="-1">
+        <div class="s-head"><span class="s-idx">06</span><span class="s-lab">Questions</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Ask the desk anything else</span></div>
+        <h2 id="h-faq" class="s-title warm">Before your first visit</h2>
+        <div class="faq">
+          <details open><summary>Do I need a doctor's referral?</summary><p>No. You can book directly. If we find something that needs a doctor or a scan, we will tell you and refer you to an orthopaedic surgeon or sports physician we trust.</p></details>
+          <details><summary>How many sessions will I need?</summary><p>Most back, neck and shoulder problems settle in 6 to 8 sessions over 4 to 6 weeks. Post-surgery and sports rehab take longer. You get an honest estimate at the assessment.</p></details>
+          <details><summary>Is the thermal map real?</summary><p>The heat map on this site is an illustration of how we think about pain. At the clinic we assess with movement, strength and touch, not a camera.</p></details>
+          <details><summary>Will it hurt?</summary><p>Some treatment is uncomfortable for a moment, but it should never make you worse. We agree on what is acceptable before we start and adjust as we go.</p></details>
+          <details><summary>Do you accept insurance?</summary><p>Many policies cover physiotherapy after hospitalisation or surgery. We give itemised receipts and a treatment summary for your claim.</p></details>
+        </div>
+      </section>
+
+      <section id="visit" class="sec" aria-labelledby="h-visit" tabindex="-1">
+        <div class="s-head"><span class="s-idx">07</span><span class="s-lab">Visit</span><span class="s-line" aria-hidden="true"></span><span class="s-meta">Lift and parking</span></div>
+        <h2 id="h-visit" class="s-title warm">Come in, we are open early</h2>
+        <div class="visit-grid">
+          <div class="map" role="img" aria-label="Map placeholder of JP Nagar with the clinic marked">
+            <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="600" height="340" fill="#0b0813"/>
+              <g stroke="#1d1530" fill="none"><path d="M-10 80h620M-10 250h620M150-10v360M420-10v360" stroke-width="16"/><path d="M-10 165h620M290-10v360M520-10v360" stroke-width="7"/></g>
+              <g fill="#140f22"><rect x="170" y="96" width="100" height="56" rx="4"/><rect x="310" y="96" width="94" height="56" rx="4"/><rect x="20" y="180" width="110" height="56" rx="4"/><rect x="440" y="180" width="64" height="56" rx="4"/></g>
+              <circle cx="355" cy="205" r="70" fill="url(#hm)"/>
+              <defs><radialGradient id="hm"><stop offset="0" stop-color="#fff6d9"/><stop offset=".15" stop-color="#ffc928"/><stop offset=".35" stop-color="#e0322f" stop-opacity=".8"/><stop offset=".6" stop-color="#5b0f86" stop-opacity=".45"/><stop offset="1" stop-color="#130e2e" stop-opacity="0"/></radialGradient></defs>
+              <g font-family="JetBrains Mono Variable, monospace" font-size="11" fill="#645b78" letter-spacing="1.5"><text x="160" y="70">OUTER RING ROAD</text><text x="300" y="158">15TH CROSS</text></g>
+            </svg>
+            <span class="map-tag">Map placeholder</span>
+          </div>
+          <div class="visit-copy">
+            <p class="addr">Second floor, above the sports store<br>JP Nagar, Bengaluru</p>
+            <p class="phone"><a href="tel:+919800000000">+91 98XXX XXXXX</a><span>Calls and WhatsApp</span></p>
+            <table class="hours"><caption>Hours</caption><tbody>
+              <tr><th>Monday to Friday</th><td>7 am to 9 pm</td></tr>
+              <tr><th>Saturday</th><td>7 am to 2 pm</td></tr>
+              <tr><th>Sunday</th><td>Closed</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </section>
+      <footer class="foot"><span>Bounceback Physio, JP Nagar, Bengaluru</span><span>The heat map is an illustration, not a diagnosis.</span></footer>
+    </div>
+  </main>
+
+  <a class="demo-badge" href="../index.html">Demo site by Swastik Tripathi</a>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

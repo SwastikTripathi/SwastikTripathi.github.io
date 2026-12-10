@@ -1,0 +1,27 @@
+/* Gulmohar & Co.: warm paper, serif display, madder accent (from floral-scramble) */
+:root {
+  --bg: #f1ebdf; --ink: #1d1b17; --ink2: #4f493f; --mute: #6b6358;
+  --line: rgba(29, 27, 23, .14); --line2: rgba(29, 27, 23, .3);
+  --acc: #b83b27; --acc-ink: #fff;
+  --disp: "Instrument Serif", "Times New Roman", serif;
+  --body: "Inter Tight Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --disp-w: 400; --disp-ls: -.025em;
+  --pad: clamp(20px, 4.2vw, 64px); --r: 3px; --pill-r: 999px;
+  --head-bg: rgba(241, 235, 223, .86); --hover: rgba(29, 27, 23, .06); --chip-bg: rgba(255, 252, 244, .6);
+  --card-bg: #f7f2e8; --img-bg: #efe7d8; --card-line: rgba(29, 27, 23, .14); --card-shadow: 0 30px 60px -30px rgba(70, 45, 20, .45);
+  --panel-bg: #f7f2e8; --foot-bg: #e8dfcd; --note-bg: rgba(184, 59, 39, .05); --head-h: 64px; --logo-h: 30px; --card-h: 30px;
+  --badge-bg: #f7f2e8;
+}
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35; background-image: radial-gradient(rgba(90,60,30,.08) 1px, transparent 1px); background-size: 3px 3px; }
+.kick { color: var(--acc); }
+.pcard { position: relative; }
+.pcard::before { content: ""; position: absolute; inset: 8px; border: 1px dashed rgba(29,27,23,.12); border-radius: 2px; pointer-events: none; z-index: 2; }
+.pcard h3 { line-height: 1; }
+.price { font-family: var(--body); }
+.buy h1 { font-size: clamp(48px, 5vw, 80px); }
+.tagline { font-family: var(--disp); font-style: italic; font-size: 24px; line-height: 1.2; color: var(--ink); }
+.page-head h1 em { color: var(--acc); }
+.opt[data-key="slot"] .pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.opt[data-key="slot"] .pill > span { border-radius: 12px; width: 100%; }
+.pstory .pq { font-style: italic; }

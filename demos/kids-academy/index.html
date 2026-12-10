@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tinkerpot · Coding and robotics for kids aged 5 to 14 · HSR Layout, Bengaluru</title>
+  <meta name="description" content="Tinkerpot is a small after-school coding and robotics lab in HSR Layout, Bengaluru. Programs by age from 5 to 14, batches of eight, a demo day every term and a free trial class every Saturday.">
+  <meta name="theme-color" content="#efe6d2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23f6efe0' stroke='%23161210' stroke-width='5'/%3E%3Cpath d='M16 30h32l-4 20H20z' fill='%23161210'/%3E%3Ccircle cx='32' cy='19' r='7' fill='none' stroke='%23d63f2a' stroke-width='4' stroke-dasharray='3 2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/800.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/700.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/space-grotesk/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#story">Skip to the story</a>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3" cy="3" r="1.25" fill="#161210"/></pattern>
+      <pattern id="htr" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="2" fill="#d63f2a"/></pattern>
+    </defs>
+  </svg>
+
+  <div id="loader" aria-hidden="true"><div><b>Tinkerpot</b><span>Sharpening the pencils</span><i id="lbar"></i></div></div>
+
+  <header class="bar">
+    <a class="brand" href="#cover" aria-label="Tinkerpot, back to the cover"><b><svg viewBox="0 0 32 24" width="26" height="20" aria-hidden="true"><path d="M5 11h22l-3 12H8z" fill="currentColor"/><circle cx="16" cy="6" r="4" fill="none" stroke="#d63f2a" stroke-width="2.4" stroke-dasharray="2.2 1.6"/></svg></b><span>Tinkerpot</span></a>
+    <p class="page" aria-hidden="true">Page <b id="pg">01</b> of <span id="pgt">12</span></p>
+    <nav class="bar-nav" aria-label="Site">
+      <button id="indexBtn" type="button" aria-expanded="false" aria-controls="index">Contents</button>
+      <a href="#schedule" class="nav-sch">Schedule</a>
+      <a href="#book" class="nav-book">Book a free trial</a>
+    </nav>
+    <i class="read" id="read" aria-hidden="true"></i>
+  </header>
+
+  <main id="story" tabindex="-1">
+    <noscript><p class="nojs">Tinkerpot: coding and robotics for kids aged 5 to 14 in HSR Layout, Bengaluru. Call +91 98XXX XXXXX to book a free trial class.</p></noscript>
+  </main>
+
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+
+  <div id="index" class="index" hidden role="dialog" aria-modal="true" aria-label="Contents: every chapter, program and page">
+    <div class="index-in">
+      <div class="index-head"><span>Contents</span><button id="indexClose" type="button">Close</button></div>
+      <ol id="indexList"></ol>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

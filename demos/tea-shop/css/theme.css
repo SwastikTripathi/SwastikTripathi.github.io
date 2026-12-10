@@ -1,0 +1,27 @@
+/* Ritu Tea Co.: warm paper, Fraunces, season-tinted accent (from season-swap) */
+:root {
+  --bg: #f4efe6; --ink: #2a221d; --ink2: #4a3f38; --mute: #6a5d54;
+  --line: rgba(42, 34, 29, .12); --line2: rgba(42, 34, 29, .28);
+  --acc: #b8456a; --acc-ink: #fff;
+  --disp: "Fraunces Variable", Georgia, serif;
+  --body: "Inter Tight Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --disp-w: 380; --disp-ls: -.03em;
+  --pad: clamp(18px, 4.6vw, 76px); --r: 22px; --pill-r: 14px;
+  --head-bg: rgba(250, 246, 239, .88); --hover: rgba(42, 34, 29, .06); --chip-bg: rgba(255, 252, 246, .8);
+  --card-bg: rgba(255, 252, 246, .94); --img-bg: #f7efe4; --card-shadow: 0 24px 40px -26px rgba(60, 40, 20, .5);
+  --panel-bg: #fbf7f0; --foot-bg: #efe7da; --note-bg: rgba(255, 252, 246, .8); --head-h: 64px; --logo-h: 28px; --card-h: 25px;
+  --badge-bg: #fbf6ee;
+}
+body[data-season="spring"] { --acc: #c2466e; }
+body[data-season="summer"] { --acc: #9a6400; }
+body[data-season="autumn"] { --acc: #b4461f; }
+body[data-season="winter"] { --acc: #3f6a94; }
+body:not([data-page="home"]) { background: radial-gradient(120% 60% at 80% 0%, #fbe9ee 0%, #f4efe6 55%); background-attachment: fixed; }
+.kick { font-family: var(--body); font-weight: 600; letter-spacing: .14em; }
+.pcard { font-variation-settings: "SOFT" 100; }
+.pcard h3, .buy h1, .page-head h1, .sec-h h2 { font-variation-settings: "SOFT" 100, "opsz" 72; }
+.page-head h1 em, .buy h1 em { font-style: italic; color: var(--acc); }
+.tagline { font-family: var(--disp); font-style: italic; font-size: 21px; color: var(--ink); }
+.pill > span { padding: 11px 15px; }
+.opt[data-key="plan"] .pills { display: grid; grid-template-columns: 1fr; }

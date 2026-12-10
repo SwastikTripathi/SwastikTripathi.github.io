@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Slotwala · WhatsApp bookings, reminders and GST bills for clinics and salons</title>
+  <meta name="description" content="Slotwala books appointments from your WhatsApp, reminds customers so they turn up, and sends UPI links and GST invoices. For clinics and salons in India, from ₹ 499 a month. A demo site.">
+  <meta name="theme-color" content="#0d0c0b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f9d58'/%3E%3Crect x='14' y='16' width='36' height='28' rx='8' fill='%23f4f2ec'/%3E%3Cpath d='M20 42l-4 10 12-8z' fill='%23f4f2ec'/%3E%3Crect x='21' y='24' width='22' height='4' rx='2' fill='%231f9d58'/%3E%3Crect x='21' y='32' width='14' height='4' rx='2' fill='%231f9d58'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/700.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/800.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/saas.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body class="at-desk">
+  <a class="skip" href="#site" id="skip">Skip the desk, go straight to the site</a>
+  <div id="loader" aria-hidden="true"><div class="l-scr"><i></i></div><p>Opening Slotwala</p></div>
+
+  <div id="desk" aria-hidden="true">
+    <canvas id="gl"></canvas>
+    <div class="desk-ui">
+      <p class="desk-name"><span class="dn-mark"></span>Slotwala</p>
+      <p class="desk-hint"><span class="d">Click the screen to try the product</span><span class="t">Tap the screen to try the product</span></p>
+    </div>
+  </div>
+  <button id="enterBtn" class="enter" type="button">See it live</button>
+
+  <div id="site" tabindex="-1">
+    <header class="s-top" data-m>
+      <a class="s-brand" href="#s-hero" data-m><span class="mono" aria-hidden="true" data-m></span>Slotwala</a>
+      <nav aria-label="Sections">
+        <a href="#s-features" data-m>Product</a>
+        <a href="#s-pricing" data-m>Pricing</a>
+        <a href="#s-faq" data-m>FAQ</a>
+        <a class="nav-go" href="#s-signup" data-m>Start free</a>
+        <button id="backBtn" type="button" data-m>Back to the desk</button>
+      </nav>
+    </header>
+    <main id="s-main"></main>
+  </div>
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jaali Studio · Interior design for Indian homes, Bengaluru</title>
+  <meta name="description" content="Jaali Studio designs and builds complete homes in Bengaluru: full home interiors, room refreshes, modular kitchens and lighting. Walk room to room through a 3BHK we finished, see packages and book a consultation. A demo site.">
+  <meta name="theme-color" content="#0d0b14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323312b'/%3E%3Cpath d='M16 52V26Q16 12 32 12T48 26V52Z' fill='none' stroke='%23e9c58f' stroke-width='3'/%3E%3Cpath d='M36 22v18a6 6 0 0 1-12 0' fill='none' stroke='%23e9c58f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/","gsap":"../../_shared/node_modules/gsap/index.js"}}
+  </script>
+</head>
+<body class="outside">
+  <a class="skip" href="#everything" data-open-all>Skip to all content</a>
+
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <svg class="l-house" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 32 12l22 18v22H10z"/><rect x="26" y="33" width="12" height="11"/></svg>
+      <p class="l-t">Switching on the lamps</p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="fade" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#" data-room="0" aria-label="Jaali Studio, back to the entrance"><b>J</b><span>Jaali Studio</span></a>
+    <nav class="rooms" id="roomsNav" aria-label="Rooms"></nav>
+    <button class="all-btn" type="button" data-open-all aria-haspopup="dialog">All on one page</button>
+  </header>
+
+  <!-- outside: title card -->
+  <section class="outside-card" id="outsideCard" aria-labelledby="o-name">
+    <p class="kicker"><span class="dot" aria-hidden="true"></span><span id="oKicker"></span></p>
+    <h1 id="o-name" class="o-name"></h1>
+    <p class="o-role" id="oRole"></p>
+    <p class="o-head" id="oHead"></p>
+    <div class="o-cta">
+      <button type="button" class="btn btn-solid" id="enterBtn">Walk through the house <span aria-hidden="true">&rarr;</span></button>
+      <button type="button" class="btn" data-open-all>Services and prices</button>
+    </div>
+    <p class="o-hint"><span class="desk">Scroll or press Enter to step through the window</span><span class="touch">Swipe up to step inside</span></p>
+  </section>
+
+  <!-- inside: one panel per room, filled by js -->
+  <main id="panels" class="panels" aria-live="polite"></main>
+
+  <div class="hud" aria-hidden="true">
+    <div class="hud-room"><span id="hudN">01</span><i>/06</i><b id="hudName">The entrance</b></div>
+    <p class="hud-hint"><span class="desk">Scroll or use the arrow keys to walk</span><span class="touch">Swipe on the house to walk</span></p>
+  </div>
+
+  <button class="plan" id="plan" type="button" aria-label="Floor plan, choose a room" aria-hidden="true" tabindex="-1"></button>
+
+  <div id="everything" class="everything" hidden role="dialog" aria-modal="true" aria-labelledby="ev-title">
+    <div class="ev-in" tabindex="-1">
+      <div class="ev-bar"><span id="ev-title">Jaali Studio, on one page</span><button id="evClose" type="button">Close</button></div>
+      <article id="evBody" class="ev-body"></article>
+    </div>
+  </div>
+
+  <noscript><div class="nos"><h1>Jaali Studio</h1><p>Interior design for Indian homes, Indiranagar, Bengaluru. This site is a house you walk through with JavaScript. Write to hello@jaalistudio.example</p></div></noscript>
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+  <script>setTimeout(function () { var l = document.getElementById("loader"); if (l) { l.classList.add("gone"); document.body.classList.add("ready", "no-gl"); } }, 9000);</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

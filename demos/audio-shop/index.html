@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KAAN One · Noise cancelling headphones you can open · KAAN Audio</title>
+  <meta name="description" content="KAAN Audio: repairable headphones and earbuds designed and tuned in Bengaluru. Scroll to take KAAN One apart. A demo store.">
+  <meta name="theme-color" content="#E7E5DF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316171A'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23FF5A1F' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23E7E5DF'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/space-grotesk/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/shop.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body data-page="home">
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <p class="mono">KAAN One · drawing KN-1</p>
+      <p class="l-t">Machining parts <span id="lpct">000</span></p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="track" id="hero" aria-labelledby="h-name">
+      <div class="stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <svg id="leaders" aria-hidden="true"></svg>
+        <div id="labels" aria-hidden="true"></div>
+
+        <div class="hero-copy" id="heroCopy">
+          <p class="mono kicker"><span class="dot"></span>New · Designed in Bengaluru</p>
+          <h1 id="h-name">KAAN One</h1>
+          <p class="role mono">Adaptive ANC · 60 h battery · Repairable</p>
+          <p class="headline">Noise cancelling headphones you can open with a screwdriver.</p>
+          <p class="intro">Ten parts, four screws, one sound. We publish every component inside KAAN One and keep spares for five years, so the pair you buy today is the pair you still wear in 2036.</p>
+          <div class="cta">
+            <a class="btn solid" href="product.html?id=kaan-one">Buy · <span id="heroPrice"></span></a>
+            <a class="btn" href="#inside">See inside</a>
+          </div>
+        </div>
+
+        <div class="outro" id="outro" aria-hidden="true">
+          <p class="mono">Reassembled</p>
+          <p class="big">Ten parts. One sound.<br><span>Every one of them replaceable.</span></p>
+        </div>
+
+        <div class="hud mono" aria-hidden="true">
+          <div><span>View</span><b id="hView">Assembled</b></div>
+          <div><span>Explode</span><b id="hExp">000%</b></div>
+          <div><span>Rotation</span><b id="hRot">000°</b></div>
+          <div class="scale"><i></i><span>10 mm</span></div>
+        </div>
+        <p class="cue mono" id="cue" aria-hidden="true"><span class="desk">Scroll to take it apart</span><span class="touch">Swipe up to take it apart</span><i></i></p>
+        <div class="titleblock mono" aria-hidden="true">
+          <div><span>Model</span><b>KAAN One</b></div>
+          <div><span>Drawing</span><b>KN-1</b></div>
+          <div><span>Scale</span><b>2 : 1</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet" id="inside" aria-labelledby="h-spec">
+      <header class="sheet-head"><span class="mono">Sheet 02</span><h2 id="h-spec">Inside KAAN One</h2><span class="mono">Every part, published</span></header>
+      <ol class="spec" id="specList"></ol>
+    </section>
+
+    <section class="sheet" id="range" aria-labelledby="h-range">
+      <header class="sheet-head"><span class="mono">Sheet 03</span><h2 id="h-range">The range</h2><a class="mono more" href="shop.html">All eight products</a></header>
+      <div class="grid four" id="featured"></div>
+    </section>
+
+    <section class="sheet story" aria-labelledby="h-story">
+      <header class="sheet-head"><span class="mono">Sheet 04</span><h2 id="h-story">Tuned on Old Madras Road</h2><span class="mono">Why KAAN exists</span></header>
+      <div class="story-grid">
+        <p class="pull rv">We started KAAN after our third pair of headphones died of a battery nobody would replace. So we built one where the battery comes out with four screws.</p>
+        <div class="facts">
+          <div class="rv"><b>5 yrs</b><span>of spare parts, in stock</span></div>
+          <div class="rv"><b>10 min</b><span>to change a battery at home</span></div>
+          <div class="rv"><b>2 yrs</b><span>warranty, serviced in Bengaluru</span></div>
+          <div class="rv"><b>7 days</b><span>home trial, free pickup</span></div>
+        </div>
+      </div>
+      <ul class="quotes">
+        <li class="rv"><p>"Wore them on a Bengaluru to Delhi flight and forgot the engines were there. Changed the cushions myself a year later."</p><span>Meghna, Pune</span></li>
+        <li class="rv"><p>"The flat tuning on the Studio is honest. My mixes translate to the car now."</p><span>Arjun, Kochi</span></li>
+        <li class="rv"><p>"Buds Pro stay in on a 10K. That is all I wanted from earbuds."</p><span>Ritika, Hyderabad</span></li>
+      </ul>
+    </section>
+
+    <section class="sheet" id="faq" aria-labelledby="h-faq">
+      <header class="sheet-head"><span class="mono">Sheet 05</span><h2 id="h-faq">Service notes</h2><span class="mono">Shipping, warranty, repairs</span></header>
+      <div class="acc faq">
+        <details open><summary>How fast do you ship?</summary><p>Orders before 6 p.m. leave our Indiranagar studio the same day. Metro cities get them in two days, everywhere else in four. Free over ₹2,999.</p></details>
+        <details><summary>What does the warranty cover?</summary><p>Two years on everything except cushions, which we treat as wear parts and sell at cost.</p></details>
+        <details><summary>Can I really open them?</summary><p>Yes. Every KAAN One ships with a T5 screwdriver and a printed parts card. Our repair guides walk you through each part on this page.</p></details>
+        <details><summary>What if I don't like them?</summary><p>Wear them for seven days. If they are not for you, we pick them up for free and refund you in full.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

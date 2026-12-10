@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mitti Art School · Drawing, painting and clay classes in Bengaluru</title>
+  <meta name="description" content="Mitti Art School, Frazer Town, Bengaluru: drawing, painting, clay and sculpture courses in batches of ten, materials included. Weekend workshops and a ₹600 Saturday trial class.">
+  <meta name="theme-color" content="#0d0b09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0b09'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-style='italic' font-size='38' text-anchor='middle' fill='%23e3b27f'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <p class="l-k">Mitti Art School</p>
+      <p class="l-t">Wedging the clay <span id="lpct">000</span></p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="Mitti Art School, back to top"><b>M</b><span>Mitti Art School</span></a>
+    <p class="top-mid" aria-hidden="true"><span class="lamp"></span>Open studio · <span id="roRoom">Studio, The class piece</span></p>
+    <nav class="top-nav" aria-label="Site">
+      <button id="indexBtn" type="button" aria-expanded="false" aria-controls="index">Courses</button>
+      <a href="#contact" class="nav-cta">Trial class</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><p class="nojs">Mitti Art School, Frazer Town, Bengaluru. Drawing, painting, clay and sculpture courses from ₹9,500. Saturday trial class ₹600. Call +91 98XXX XXXXX.</p></noscript>
+  </main>
+
+  <div id="index" class="index" hidden role="dialog" aria-modal="true" aria-labelledby="indexTitle">
+    <div class="index-in">
+      <div class="index-head"><h2 id="indexTitle">Everything at Mitti</h2><button id="indexClose" type="button">Close</button></div>
+      <ol id="indexList"></ol>
+    </div>
+  </div>
+
+  <a class="demo-badge" href="../index.html">Demo site by Swastik Tripathi</a>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

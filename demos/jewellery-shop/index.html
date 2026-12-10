@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tara Atelier · Demi-fine jewellery in 18k gold vermeil</title>
+  <meta name="description" content="Tara Atelier: demi-fine rings, earrings and necklaces in 18k gold vermeil, made by hand in Jaipur. Every piece orbits the name; click one to see it. A demo store.">
+  <meta name="theme-color" content="#07080D">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080D'/%3E%3Ccircle cx='32' cy='34' r='14' fill='none' stroke='%23E8C77E' stroke-width='5'/%3E%3Cpath d='M32 10l5 8h-10z' fill='%23F3EBDD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/shop.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js"}}
+  </script>
+</head>
+<body data-page="home">
+  <div id="loader" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 50m-6 0a6 6 0 1 0 12 0a12 12 0 1 0 -24 0a18 18 0 1 0 36 0a24 24 0 1 0 -48 0a30 30 0 1 0 60 0"/></svg><p>Polishing the pieces</p></div>
+
+  <main id="main">
+    <section class="track" id="hero" aria-labelledby="h-name">
+      <div class="stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <h1 id="h-name" class="sr">Tara Atelier, demi-fine jewellery</h1>
+        <div class="fallback-name" aria-hidden="true">Tara <em>Atelier</em></div>
+        <div class="hero-l">
+          <p class="mono kick">18k gold vermeil · Made in Jaipur</p>
+          <p class="headline">Demi-fine jewellery for every day, not just the wedding season.</p>
+          <div class="hero-cta"><a class="btn solid" href="shop.html">Shop all pieces</a><a class="btn" href="#collections">Collections</a></div>
+        </div>
+        <div class="hero-r">
+          <p class="mono hint"><span class="desk">Drag to spin · scroll to travel · click a piece</span><span class="touch">Swipe to spin · tap a piece</span></p>
+          <ul class="chips" id="chips" aria-label="Quick view a piece"></ul>
+        </div>
+        <div id="tip" class="tip" aria-hidden="true"><b></b><span></span></div>
+        <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+      </div>
+    </section>
+
+    <section class="sec about" id="about" aria-labelledby="h-about">
+      <p class="mono lab">The atelier</p>
+      <h2 id="h-about" class="big">Real gold, honest <em>prices.</em></h2>
+      <div class="about-grid">
+        <p class="intro">Every Tara piece starts as recycled 925 silver, is cast and filed by hand in our ten-person Jaipur workshop, then plated in 2.5 microns of 18k gold. That is five times thicker than fashion plating, which is why we can re-plate it free for life.</p>
+        <ol class="strengths">
+          <li><b>2.5 microns</b><span>of 18k gold over solid sterling silver. Hypoallergenic, nickel free.</span></li>
+          <li><b>For life</b><span>Send any piece back when the gold softens. We re-plate it free.</span></li>
+          <li><b>30 days</b><span>to return or resize, with insured pickup from your door.</span></li>
+          <li><b>10 hands</b><span>in Jaipur make every piece. We pay them above the state minimum, every month.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="collections" aria-labelledby="h-index">
+      <p class="mono lab">Collections</p>
+      <h2 id="h-index" class="big">Four collections, <em>ten pieces.</em></h2>
+      <ol class="plist" id="plist"></ol>
+    </section>
+
+    <section class="sec two" id="care" aria-label="Sizing and care">
+      <div><p class="mono lab">Ring sizes</p><ul class="rows" id="sizes"></ul></div>
+      <div><p class="mono lab">Care and kind words</p><ul class="rows" id="words"></ul></div>
+    </section>
+  </main>
+
+  <div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <div class="dlg-scrim" data-close></div>
+    <article class="dlg-panel">
+      <div class="dlg-art"><canvas id="d-img" aria-hidden="true"></canvas><button class="dlg-x" type="button" data-close aria-label="Close">×</button></div>
+      <div class="dlg-body">
+        <p class="mono" id="d-meta"></p>
+        <h2 id="d-title"></h2>
+        <p class="d-tag" id="d-tag"></p>
+        <p class="d-price" id="d-price"></p>
+        <p class="d-blurb" id="d-blurb"></p>
+        <div class="d-actions"><a class="btn solid" id="d-visit" href="#">Choose finish and size</a><button class="btn" type="button" id="d-add">Add to bag</button></div>
+        <div class="d-nav"><button type="button" id="d-prev">← Previous</button><button type="button" id="d-next">Next →</button></div>
+      </div>
+    </article>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* Tara Atelier: night palette, serif display, gold accent (from spiral-gallery) */
+:root {
+  --bg: #07080D; --ink: #F3EBDD; --ink2: rgba(243,235,221,.82); --mute: rgba(243,235,221,.66);
+  --line: rgba(243,235,221,.14); --line2: rgba(243,235,221,.3);
+  --acc: #E8C77E; --acc-ink: #07080D;
+  --disp: "Instrument Serif", Georgia, serif;
+  --body: "Inter Tight Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --disp-w: 400; --disp-ls: -.01em;
+  --pad: clamp(18px, 4vw, 60px); --r: 14px; --pill-r: 999px;
+  --head-bg: rgba(7, 8, 13, .82); --hover: rgba(243,235,221,.07); --chip-bg: rgba(243,235,221,.04);
+  --card-bg: #0D0F17; --img-bg: #0b0c12; --card-shadow: 0 30px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(232,199,126,.25);
+  --panel-bg: #0D0F17; --foot-bg: #0A0B11; --note-bg: rgba(232,199,126,.06); --head-h: 66px; --logo-h: 28px; --card-h: 28px;
+  --badge-bg: rgba(7,8,13,.8); --badge-ink: #E8C77E; --tag-bg: rgba(243,235,221,.92); --tag-ink: #07080D;
+  --strip-bg: #E8C77E; --strip-ink: #07080D; --star: #E8C77E;
+}
+body:not([data-page="home"]) { background: radial-gradient(80% 50% at 50% 0%, #141827 0%, #07080D 60%); background-attachment: fixed; }
+.btn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.solid:hover { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.filters button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.page-head h1 em, .buy h1 em { font-style: italic; color: var(--acc); }
+.tagline { font-family: var(--disp); font-style: italic; font-size: 24px; color: var(--ink); line-height: 1.2; }
+.kick { color: var(--acc); }
+.sort select, .opt select, .co input, .opt textarea { color-scheme: dark; }
+.opt select { width: 100%; padding: 13px 14px; font-size: 15px; }
+.opt.need select { border-color: #ff8a7a; box-shadow: 0 0 0 3px rgba(255,138,122,.15); }
+.opt.need .legend { color: #ff8a7a; }
+.chk input:checked ~ .ck::after { border-color: var(--bg); }
+.toast { background: var(--ink); color: var(--bg); }
+.err { color: #ff8a7a; }
+.co input.bad { border-color: #ff8a7a; }

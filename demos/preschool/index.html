@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Banyan Preschool and Daycare · HSR Layout, Bengaluru</title>
+<meta name="description" content="Little Banyan, a preschool and daycare in HSR Layout, Bengaluru for ages 1.5 to 6. Explore the campus in 3D: classrooms, play area, meals and safety. Fees listed, book a visit.">
+<meta name="theme-color" content="#8cc4f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f9f7f'/%3E%3Cpath d='M32 52C14 42 16 18 32 12c16 6 18 30 0 40z' fill='%23fff8e6'/%3E%3Cpath d='M32 50V18' stroke='%233f9f7f' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{"imports":{
+  "three":"../../_shared/node_modules/three/build/three.module.js",
+  "three/addons/":"../../_shared/node_modules/three/examples/jsm/",
+  "gsap":"../../_shared/node_modules/gsap/index.js"
+}}
+</script>
+</head>
+<body>
+<a class="skip" href="#doc" id="skipLink">Skip to the text version</a>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <div class="loader-mark">Little Banyan</div>
+    <div class="loader-bar"><span></span></div>
+    <p>Opening the gate</p>
+  </div>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="hero" id="hero">
+  <p class="hero-kicker" id="heroRole"></p>
+  <h1 id="heroName"></h1>
+  <p class="hero-line" id="heroLine"></p>
+  <p class="hero-status"><span class="dot" aria-hidden="true"></span><span id="heroStatus"></span></p>
+</header>
+
+<nav class="topbar" aria-label="Site">
+  <button class="chip" id="menuBtn" aria-haspopup="dialog" aria-controls="menu"><span class="burger" aria-hidden="true"></span>Campus</button>
+  <button class="chip ghost" id="docBtn" aria-controls="doc">Read as text</button>
+  <button class="chip solid" id="visitBtn">Book a visit</button>
+</nav>
+
+<svg class="leaders" id="leaders" aria-hidden="true"></svg>
+<div class="pins" id="pins" aria-label="Places on the campus"></div>
+
+<nav class="zonebar" id="zonebar" aria-label="Areas of the campus">
+  <p class="zcap">Swipe between areas. Tap a place.</p>
+  <div class="zchips" id="zchips"></div>
+</nav>
+
+<footer class="foot" id="foot">
+  <p class="status"><span class="dot" aria-hidden="true"></span><span id="statusLine"></span></p>
+  <p class="hint" id="hint"><span class="hint-desk">Drag to look around. Click any building or toy.</span><span class="hint-touch">Drag to look around. Tap any building or toy.</span></p>
+</footer>
+
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="panelTitle" hidden>
+  <div class="panel-top">
+    <button class="icon-btn" id="backBtn" aria-label="Back to the campus (Escape)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Campus</span></button>
+    <div class="panel-nav">
+      <button class="icon-btn sq" id="prevBtn" aria-label="Previous object"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="panel-count" id="panelCount"></span>
+      <button class="icon-btn sq" id="nextBtn" aria-label="Next object"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Everything on campus" hidden>
+  <div class="menu-card">
+    <div class="menu-head">
+      <h2>Everything on campus</h2>
+      <button class="icon-btn sq" id="menuClose" aria-label="Close index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <ol class="menu-list" id="menuList"></ol>
+    <button class="chip menu-doc" id="menuDoc">Read everything as text</button>
+  </div>
+</div>
+
+<article class="doc" id="doc" tabindex="-1" aria-label="Text version" hidden></article>
+
+<noscript><p class="noscript">Little Banyan Preschool and Daycare, HSR Layout, Bengaluru. Ages 1.5 to 6, from ₹9,500 a month. Call +91 98XXX XXXXX to book a visit.</p></noscript>
+
+<a class="demo-badge" href="../index.html">Demo site by Swastik Tripathi</a>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

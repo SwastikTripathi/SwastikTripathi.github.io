@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Deepa Study Circle · JEE, NEET and CA coaching in Jayanagar, Bengaluru</title>
+  <meta name="description" content="Deepa Study Circle: owner-run coaching for JEE, NEET, CA and Class 9 to 10 foundation in Jayanagar, Bengaluru. Batches of 30, weekly tests, a Sunday report for parents. Courses, batch timings, fees in rupees and a free counselling visit.">
+  <meta name="theme-color" content="#120b07">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120b07'/%3E%3Cpath d='M32 10c-4 5-6 9-6 12a6 6 0 0 0 12 0c0-3-2-7-6-12z' fill='%23f2c46d'/%3E%3Cpath d='M10 34c4 10 12 15 22 15s18-5 22-15c-7 3-14 4-22 4s-15-1-22-4z' fill='none' stroke='%23dfbd78' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {"imports":{"gsap":"../../_shared/node_modules/gsap/index.js"}}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#catalogue">Skip to courses, fees and enquiry</a>
+
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <div class="l-flame"><i></i></div>
+      <p class="ld-t">Lighting the lamp</p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+
+  <script>setTimeout(function () { var l = document.getElementById("loader"); if (l) l.classList.add("gone"); document.body.classList.add("ready"); }, 3000);</script>
+  <div class="room" aria-hidden="true">
+    <div class="wall"></div>
+    <div class="lamp-glow"></div>
+  </div>
+  <canvas id="motes" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Deepa Study Circle, home"><b id="brandMark"></b><span>Deepa Study Circle</span></a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="#c-courses">Courses</a>
+      <a href="#c-faculty">Faculty</a>
+      <a href="#c-results">Results</a>
+      <a href="#c-fees">Fees</a>
+      <a href="#c-enquire" class="nav-cta">Enquire</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top" aria-labelledby="h-name">
+      <div class="lede">
+        <p class="eyebrow"><span>Since 2009</span><i></i><span>Jayanagar, Bengaluru</span></p>
+        <h1 id="h-name" class="name"><span>Deepa</span> <em>Study Circle</em></h1>
+        <p class="role">JEE · NEET · CA · Class 9 and 10 foundation</p>
+        <p class="headline">Thirty students a batch, teachers who know every name, and a lamp that stays on until the last doubt is cleared.</p>
+      </div>
+
+      <div class="case-wrap">
+        <div class="case" id="case">
+          <div class="crown"><span>Courses and the circle</span></div>
+          <div class="bay" id="bay"></div>
+          <div class="plinth"></div>
+        </div>
+        <p class="slip" id="slip" aria-live="polite"><span class="slip-k">Pick a course</span><span class="slip-t"><span class="desk">Every book on the shelf is a course. Hover a spine, click to open syllabus, timings and fees.</span><span class="touch">Every book is a course. Tap a spine to open it, swipe inside to turn to the next one.</span></span></p>
+      </div>
+
+      <div class="more">
+        <p class="intro">Prakash sir started the circle in 2009 with eleven students in a two-room flat above a stationery shop. It is still family run: he teaches Physics, his daughter Meera runs Chemistry and the office, and every parent gets a one-page report on Sunday evening.</p>
+        <p class="status"><span class="dot" aria-hidden="true"></span><span>Admissions open for the 2027 to 2029 batches. Scholarship test every Sunday in January.</span></p>
+        <div class="cta">
+          <button class="btn btn-solid" type="button" id="openFirst">Open the course books</button>
+          <a class="btn" href="#c-enquire">Book a free counselling visit</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogue" id="catalogue" aria-labelledby="h-cat" tabindex="-1">
+      <header class="cat-head">
+        <p class="eyebrow"><span>The prospectus</span><i></i><span>Everything on the shelf, in plain type</span></p>
+        <h2 id="h-cat">Courses, faculty, results, timings and fees</h2>
+      </header>
+      <div id="cat"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Deepa Study Circle · 3rd Block, Jayanagar, Bengaluru · +91 98XXX XXXXX · Office open 9 am to 8 pm, closed on Mondays.</p>
+    <p class="foot-r"><a href="#top">Back to the shelf</a></p>
+  </footer>
+
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+
+  <div id="reader" class="reader" role="dialog" aria-modal="true" aria-labelledby="rdTitle" hidden>
+    <div class="rd-back" id="rdBack"></div>
+    <div class="rd-stage" id="rdStage">
+      <div class="tome" id="tome">
+        <div class="t-board t-back"></div>
+        <div class="t-edge"></div>
+        <div class="t-block">
+          <article class="page p-right" id="pRight"></article>
+        </div>
+        <div class="t-spine" id="tSpine"></div>
+        <div class="t-cover" id="tCover">
+          <div class="c-front"><div class="cv-wrap" id="cFront"></div><i class="c-shade" id="cShadeF"></i></div>
+          <div class="c-in"><div class="t-board"></div><article class="page p-left" id="pLeft"></article><i class="c-shade" id="cShadeIn"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="rd-ui">
+      <button type="button" class="rd-btn" id="rdPrev" aria-label="Previous book"><span aria-hidden="true">&larr;</span> <em>Prev</em></button>
+      <p class="rd-count" id="rdCount">I of XV</p>
+      <button type="button" class="rd-btn" id="rdNext" aria-label="Next book"><em>Next</em> <span aria-hidden="true">&rarr;</span></button>
+    </div>
+    <button type="button" class="rd-close" id="rdClose" aria-label="Close the book and put it back">Put it back <span aria-hidden="true">&times;</span></button>
+  </div>
+
+  <noscript><p class="nojs">Deepa Study Circle, Jayanagar, Bengaluru. JEE, NEET, CA and foundation coaching. Call +91 98XXX XXXXX.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

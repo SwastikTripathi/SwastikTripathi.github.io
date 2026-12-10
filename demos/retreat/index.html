@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dhora · A desert retreat near Jaisalmer, Rajasthan</title>
+  <meta name="description" content="Dhora is a boutique wellness retreat in the Thar desert near Jaisalmer. Tents, courtyard rooms and pool villas from ₹ 14,500 a night, desert experiences and a journey planner. A demo site.">
+  <meta name="theme-color" content="#140c10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23140c10'/%3E%3Cpath d='M12 50h40M16 50V30h32v20M24 50V38h16v12' stroke='%23e9c27a' stroke-width='3' fill='none'/%3E%3Ccircle cx='32' cy='20' r='8' fill='%23ffb35a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/retreat.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+  <div id="loader" aria-hidden="true"><i></i><span>Waiting for sunrise</span></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="Dhora, back to the sun"><svg class="logo" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 22h36M6 22c4-8 10-12 14-12s10 4 14 12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="7" r="4" fill="#ffb35a"/></svg>Dhora</a>
+    <p class="where" aria-hidden="true"><span>You are at</span><b id="place">The sun</b></p>
+    <nav aria-label="Site"><a href="#tent">Stays</a><a href="#experiences">Experiences</a><a href="#getting">Getting here</a><a class="pill" href="#plan">Plan a stay</a></nav>
+  </header>
+  <nav id="rail" class="rail" aria-label="Stations"></nav>
+  <main id="sections"></main>
+  <noscript><p style="padding:40px;color:#f6ead6">Dhora, a desert retreat near Jaisalmer. stay@dhora.example</p></noscript>
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+  <script>setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("gone")},7000)</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

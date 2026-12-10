@@ -1,0 +1,26 @@
+/* KAAN: drafting-paper palette from the exploded-view theme */
+:root {
+  --bg: #E7E5DF; --ink: #16171A; --ink2: #3C3E43; --mute: #5C5D61;
+  --line: rgba(22, 23, 26, .13); --line2: rgba(22, 23, 26, .3);
+  --acc: #FF5A1F; --acc-ink: #fff;
+  --disp: "Space Grotesk Variable", "Inter Tight Variable", system-ui, sans-serif;
+  --body: "Inter Tight Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --disp-w: 600; --disp-ls: -.04em;
+  --pad: clamp(18px, 4vw, 56px); --r: 4px; --pill-r: 6px; --btn-r: 999px;
+  --head-bg: rgba(231, 229, 223, .86); --hover: rgba(22, 23, 26, .07); --chip-bg: rgba(255, 255, 255, .35);
+  --card-bg: #ECEAE4; --img-bg: #E7E5DF; --card-line: rgba(22, 23, 26, .2); --card-shadow: 0 24px 40px -28px rgba(22, 23, 26, .45);
+  --panel-bg: #ECEAE4; --foot-bg: #DEDBD3; --note-bg: rgba(255, 90, 31, .06); --head-h: 66px; --logo-h: 26px; --card-h: 21px;
+}
+body {
+  background-image: linear-gradient(rgba(22,23,26,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(22,23,26,.045) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px;
+}
+.top .brand { color: var(--ink); }
+.kick { color: var(--acc); }
+.pcard { border-radius: 4px; }
+.pc-k::before { content: "KN-"; color: var(--acc); }
+.badge { border-radius: 3px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.page-head h1 em { font-style: normal; color: var(--mute); }
+.pills.sw .pill > span { border-radius: 999px; }
+.foot { background-image: none; }

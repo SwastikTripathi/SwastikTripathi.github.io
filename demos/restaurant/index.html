@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Koyla &amp; Kesar · Modern Indian kitchen, Indiranagar, Bengaluru</title>
+  <meta name="description" content="Koyla &amp; Kesar: a modern Indian restaurant in Indiranagar, Bengaluru. A seven course tasting cooked over charcoal, the 48-hour dal, private dining and online reservations. A demo site.">
+  <meta name="theme-color" content="#f2eee6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161512'/%3E%3Cpath d='M32 10c6 7 10 12.5 10 19a10 10 0 0 1-20 0c0-6 4-12.5 10-19Z' fill='%23b3361b'/%3E%3Cpath d='M32 23c2.8 3.4 4.4 5.8 4.4 8.6a4.4 4.4 0 0 1-8.8 0c0-2.8 1.6-5.2 4.4-8.6Z' fill='%23f2c14e'/%3E%3Cpath d='M18 50h28' stroke='%23f2eee6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="home">
+  <div id="loader" aria-hidden="true">
+    <div class="l-in">
+      <p class="l-k">Koyla &amp; Kesar</p>
+      <p class="l-t">Plating course <span id="lnum">01</span> of 07</p>
+      <div class="l-bar"><i id="lbar"></i></div>
+    </div>
+  </div>
+  <div id="app"></div>
+  <noscript><p class="nojs">Koyla &amp; Kesar, a modern Indian kitchen in Indiranagar, Bengaluru. See the <a href="menu.html">menu</a> or <a href="reserve.html">book a table</a>.</p></noscript>
+  <script>
+    setTimeout(function () {
+      if (document.body.classList.contains("ready")) return;
+      var l = document.getElementById("loader"); if (l) l.remove();
+    }, 7000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

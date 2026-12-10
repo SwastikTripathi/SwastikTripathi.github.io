@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saaj Salon | Hair, nails and bridal in Koramangala, Bengaluru</title>
+<meta name="description" content="Saaj Salon is a hair, nail and bridal studio in Koramangala, Bengaluru. See the full menu with prices, meet the stylists, plan your bridal looks and book a chair. A demo site.">
+<meta name="theme-color" content="#0d0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0a0b'/%3E%3Cpath d='M22 44c0 0 4 4 11 4s11-4 11-9c0-11-21-7-21-18 0-4 4-8 10-8s9 3 9 3' fill='none' stroke='%23f26f8f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/700.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/syne/800.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/wght.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/wght.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/salon.css">
+<script type="importmap">
+{"imports":{
+  "three":"../../_shared/node_modules/three/build/three.module.js",
+  "three/addons/":"../../_shared/node_modules/three/examples/jsm/",
+  "gsap":"../../_shared/node_modules/gsap/index.js",
+  "gsap/":"../../_shared/node_modules/gsap/",
+  "lenis":"../../_shared/node_modules/lenis/dist/lenis.mjs"
+}}
+</script>
+</head>
+<body class="is-loading">
+<a class="skip" href="#index-panel" data-open-index>Skip to the plain price list</a>
+
+<div class="loader" aria-hidden="true">
+  <div class="loader-in">
+    <span class="mono loader-label">Warming the chairs</span>
+    <span class="loader-num">00</span>
+  </div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#hero" data-point aria-label="Saaj Salon, back to top">
+    <svg class="logo-s" viewBox="0 0 20 30" aria-hidden="true"><path d="M3.5 22.5s2.2 2.6 6.4 2.6c3.9 0 6.3-2.1 6.3-5 0-6.6-12.1-4.3-12.1-10.6 0-2.6 2.3-4.8 5.9-4.8 3.4 0 5.4 1.9 5.4 1.9" fill="none" stroke="#f26f8f" stroke-width="2.6" stroke-linecap="round"/></svg><span class="logo-w">Saaj</span><em class="logo-e">salon</em>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#services" data-point>Services</a>
+    <a href="#menu" data-point>Menu</a>
+    <a href="#nails" data-point>Nail bar</a>
+    <a href="#team" data-point>Stylists</a>
+    <a href="#bridal" data-point>Bridal</a>
+    <a href="#book" data-point>Book</a>
+  </nav>
+  <a class="index-btn mono book-btn" href="#book" data-point>Book a chair</a>
+</header>
+
+<main id="main">
+  <section id="hero" class="hero" aria-labelledby="hero-name">
+    <div class="hero-top mono">
+      <span>Hair · Nails · Bridal</span>
+      <span class="loc">Koramangala, Bengaluru</span>
+      <span class="hint">Move. The hand follows.</span>
+    </div>
+    <h1 id="hero-name" class="hero-name"><span class="l1">Saaj</span><span class="l2">Salon</span></h1>
+    <div class="stage hero-stage" data-stage="hero"></div>
+    <div class="hero-bottom">
+      <div class="hb-a">
+        <p class="mono role">Twelve chairs · six-seat nail bar</p>
+        <p class="status"><i class="dot"></i><span data-open-now>Open Tuesday to Sunday, 10 am to 8 pm</span></p>
+      </div>
+      <p class="headline serif">Unhurried haircuts, lacquered nails and bridal looks that last past the baraat.</p>
+      <div class="intro-wrap">
+        <p class="intro">A studio run by a stylist and a nail artist who got tired of twenty-minute blowouts. Every visit starts with a conversation, every price is on the menu, and nobody upsells you a treatment you did not ask for.</p>
+        <p class="cta-row"><a class="cta solid" href="#book" data-point>Book a chair</a><a class="cta" href="#menu" data-point>See prices</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="strengths" aria-labelledby="s-h">
+    <div class="sticky">
+      <div class="s-left">
+        <p class="kicker mono"><span>01</span> What we do</p>
+        <h2 id="s-h" class="h2">Five things,<br><em>counted on one hand.</em></h2>
+        <ol class="s-list"></ol>
+      </div>
+      <div class="stage s-stage" data-stage="strengths" data-m="peek"><span class="s-big" aria-hidden="true">1</span><span class="s-shade mono" aria-hidden="true"></span></div>
+    </div>
+  </section>
+
+  <section id="menu" class="work" aria-labelledby="w-h">
+    <div class="w-left">
+      <div class="w-sticky">
+        <p class="kicker mono"><span>02</span> The menu</p>
+        <h2 id="w-h" class="h2">Pick a card.<br><em>Every price on it.</em></h2>
+        <p class="w-note">Ten services we are known for. The hand deals them; tap a card to turn it over, then add it to your booking. Prices include GST.</p>
+        <button type="button" class="linkish w-all" data-open-index>Full price list</button>
+        <div class="stage w-stage" data-stage="work" data-m="peek"></div>
+      </div>
+    </div>
+    <div class="w-grid"></div>
+  </section>
+
+  <section id="nails" class="nails" aria-labelledby="n-h">
+    <div class="n-left">
+      <p class="kicker mono"><span>03</span> The nail bar</p>
+      <h2 id="n-h" class="h2">Try a shade<br><em>before you sit down.</em></h2>
+      <p class="n-note">Ninety gel shades at the bar. Here are eight of this season's favourites. Pick one and the hand wears it.</p>
+      <div class="swatches" role="radiogroup" aria-label="Nail shade"></div>
+      <p class="n-picked mono" aria-live="polite"></p>
+      <ul class="n-menu"></ul>
+      <p class="n-fine">Every tool is autoclaved between clients. Files and buffers are single use and go home with you.</p>
+    </div>
+    <div class="stage n-stage" data-stage="nails" data-m="peek"></div>
+  </section>
+
+  <section id="team" class="writing" aria-labelledby="wr-h">
+    <div class="wr-left">
+      <p class="kicker mono"><span>04</span> Stylists</p>
+      <h2 id="wr-h" class="h2">Six people.<br><em>Same chair every time.</em></h2>
+      <ul class="wr-list team-list"></ul>
+    </div>
+    <div class="stage wr-stage" data-stage="writing" data-m="peek"></div>
+  </section>
+
+  <section id="bridal" class="path" aria-labelledby="p-h">
+    <div class="p-left"><div class="p-sticky"><div class="stage p-stage" data-stage="path" data-m="peek"></div></div></div>
+    <div class="p-right">
+      <p class="kicker mono"><span>05</span> Bridal</p>
+      <h2 id="p-h" class="h2">Your wedding,<br><em>walked through.</em></h2>
+      <ol class="tl"></ol>
+      <h3 class="pk-h mono">Packages</h3>
+      <div class="packages"></div>
+    </div>
+  </section>
+
+  <section id="book" class="contact" aria-labelledby="c-h">
+    <div class="c-left">
+      <p class="kicker mono"><span>06</span> Book</p>
+      <h2 id="c-h" class="c-big">Book a chair.</h2>
+      <p class="c-sub serif">Pick a service, a day and a time. We hold it for you.</p>
+      <form class="booking" id="booking" novalidate>
+        <fieldset class="bk-f">
+          <legend class="mono">1. Services</legend>
+          <div class="bk-picked" id="bkPicked"></div>
+          <label class="bk-sel"><span class="sr">Add a service</span><select id="bkAdd"><option value="">Add a service</option></select></label>
+        </fieldset>
+        <fieldset class="bk-f">
+          <legend class="mono">2. Stylist</legend>
+          <div class="chips" id="bkWho"></div>
+        </fieldset>
+        <fieldset class="bk-f">
+          <legend class="mono">3. Day</legend>
+          <div class="chips days" id="bkDay"></div>
+        </fieldset>
+        <fieldset class="bk-f">
+          <legend class="mono">4. Time</legend>
+          <div class="chips" id="bkTime"></div>
+        </fieldset>
+        <fieldset class="bk-f two">
+          <legend class="mono">5. You</legend>
+          <label><span>Name</span><input name="name" autocomplete="off" placeholder="Ananya" required></label>
+          <label><span>Mobile</span><input name="phone" inputmode="numeric" autocomplete="off" placeholder="98XXX XXXXX" required pattern="[0-9 ]{10,11}"></label>
+        </fieldset>
+        <div class="bk-sum" id="bkSum" aria-live="polite"></div>
+        <p class="bk-err" id="bkErr" role="alert"></p>
+        <button class="cta solid wide" type="submit" data-point>Hold my chair</button>
+        <p class="bk-fine">Demo site: booking only shows a confirmation on this screen. Nothing is sent and no one will call you.</p>
+      </form>
+      <div class="bk-done" id="bkDone" hidden tabindex="-1"></div>
+    </div>
+    <div class="c-right">
+      <div class="stage c-stage" data-stage="contact" data-m="peek"></div>
+      <div class="visit">
+        <div class="map" aria-label="Map placeholder for Koramangala, Bengaluru" role="img">
+          <svg viewBox="0 0 400 220" aria-hidden="true"><defs><pattern id="mg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="rgba(240,235,226,.06)"/></pattern></defs><rect width="400" height="220" fill="url(#mg)"/><path d="M-10 160 C80 140 140 170 220 120 S340 60 420 80" stroke="rgba(240,235,226,.22)" stroke-width="10" fill="none"/><path d="M120 -10 L150 230" stroke="rgba(240,235,226,.14)" stroke-width="6"/><path d="M-10 60 L410 40" stroke="rgba(240,235,226,.1)" stroke-width="4"/><path d="M300 -10 L280 230" stroke="rgba(240,235,226,.1)" stroke-width="4"/><circle cx="214" cy="118" r="26" fill="rgba(242,111,143,.15)"/><circle cx="214" cy="118" r="7" fill="#f26f8f"/></svg>
+          <span class="mono">Map placeholder · 5th Block, Koramangala</span>
+        </div>
+        <dl class="hours"></dl>
+        <p class="mono vt">Call or WhatsApp <span>+91 98XXX XXXXX</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot mono">
+    <span>Saaj Salon, Koramangala, Bengaluru</span>
+    <span>Tools autoclaved · Prices include GST</span>
+    <span>Every pose built by hand, no images used.</span>
+    <button type="button" class="linkish" data-open-index>Price list</button>
+  </footer>
+</main>
+
+<div class="index-panel" id="index-panel" role="dialog" aria-modal="true" aria-labelledby="ix-h" hidden>
+  <div class="ix-head">
+    <h2 id="ix-h" class="mono">The full price list. No hand required.</h2>
+    <button type="button" class="ix-close mono" data-close-index>Close <kbd>Esc</kbd></button>
+  </div>
+  <div class="ix-body"></div>
+</div>
+
+<a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+<div class="toast" role="status" aria-live="polite"></div>
+<div class="snap-fx" aria-hidden="true"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

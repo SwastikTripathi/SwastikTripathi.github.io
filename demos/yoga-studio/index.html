@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halka Studio · Yoga and Pilates in Koregaon Park, Pune</title>
+<meta name="description" content="Halka is a small yoga and pilates studio in Koregaon Park, Pune. Hatha, vinyasa, mat pilates, yin and breathwork, 34 classes a week. Your first class is free. A demo site.">
+<meta name="theme-color" content="#1a1636">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.35'%3E%3Cstop offset='0' stop-color='%23ffe1c4'/%3E%3Cstop offset='1' stop-color='%23e48a74'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%231a1636'/%3E%3Ccircle cx='32' cy='27' r='11' fill='url(%23g)'/%3E%3Cpath d='M14 46c10-6 26-6 36 0' stroke='%23ffe1c4' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+<link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="loader" aria-hidden="true">
+  <svg class="ld-mark" viewBox="0 0 64 64"><circle cx="32" cy="26" r="11"/><path d="M12 46c11-7 29-7 40 0"/></svg>
+  <div class="ld-bar"><span></span></div>
+  <div class="ld-note">Unrolling the mats</div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<p class="pose-cap" id="poseCap" aria-hidden="true"><span class="pc-k">Now holding</span><span class="pc-v">Supported float</span></p>
+
+<header class="top" id="top">
+  <a class="brand" href="#main" aria-label="Halka Studio, back to the top">
+    <svg class="logo" viewBox="0 0 150 40" aria-hidden="true">
+      <defs><radialGradient id="lg" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe6cc"/><stop offset="1" stop-color="#ee9a7e"/></radialGradient></defs>
+      <circle cx="17" cy="15" r="8" fill="url(#lg)"/>
+      <path d="M3 31c8-5.5 20-5.5 28 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="40" y="27" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="29" fill="currentColor">halka</text>
+      <text x="106" y="14" font-family="JetBrains Mono Variable, monospace" font-size="6.4" letter-spacing="1.2" fill="currentColor" opacity=".7">YOGA</text>
+      <text x="106" y="23" font-family="JetBrains Mono Variable, monospace" font-size="6.4" letter-spacing="1.2" fill="currentColor" opacity=".7">PILATES</text>
+      <text x="106" y="32" font-family="JetBrains Mono Variable, monospace" font-size="6.4" letter-spacing="1.2" fill="currentColor" opacity=".7">PUNE</text>
+    </svg>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#classes">Classes</a>
+    <a href="#timetable">Timetable</a>
+    <a href="#pricing">Memberships</a>
+    <a href="#teachers">Teachers</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="pill pill-solid book-cta" href="#book">Free trial class</a>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="hero" aria-labelledby="h-title" data-pose="float">
+    <p class="eyebrow">Yoga and pilates · Koregaon Park, Pune</p>
+    <h1 id="h-title">Leave a little <em>lighter</em> than you came in.</h1>
+    <p class="lede">Halka is a sunlit, two-room studio on a quiet lane in Koregaon Park. Small classes of twelve, teachers who learn your name, and a first class that costs nothing.</p>
+    <div class="cta-row">
+      <a class="pill pill-solid big" href="#book">Book your free class</a>
+      <a class="pill big" href="#timetable">See this week</a>
+    </div>
+    <ul class="facts" aria-label="Studio at a glance">
+      <li><b>34</b><span>classes a week</span></li>
+      <li><b>12</b><span>mats per class, never more</span></li>
+      <li><b>6 am</b><span>first class, every day</span></li>
+    </ul>
+    <p class="now" id="nowLine"><span class="pulse" aria-hidden="true"></span><span>Next class loading</span></p>
+  </section>
+
+  <!-- CLASSES: the figure takes each pose as its class scrolls into view -->
+  <section class="classes" id="classes" aria-labelledby="c-title">
+    <header class="sec-head">
+      <p class="eyebrow">Five ways in</p>
+      <h2 id="c-title">Pick a class. <em>The statue shows you the pose.</em></h2>
+    </header>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <!-- TIMETABLE -->
+  <section class="panel-sec" id="timetable" aria-labelledby="t-title">
+    <header class="sec-head row">
+      <div>
+        <p class="eyebrow">This week at Halka</p>
+        <h2 id="t-title">Timetable</h2>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by class type" id="filters"></div>
+    </header>
+    <div class="tt-wrap glass">
+      <div class="tt" id="tt"></div>
+    </div>
+    <p class="fine">Tap any class to hold a mat for your free trial. Classes run 60 minutes unless marked. Sky Room is upstairs, Garden Room opens onto the courtyard.</p>
+  </section>
+
+  <!-- PRICING -->
+  <section class="panel-sec" id="pricing" aria-labelledby="p-title">
+    <header class="sec-head row">
+      <div>
+        <p class="eyebrow">Memberships</p>
+        <h2 id="p-title">Simple prices. <em>No joining fee.</em></h2>
+      </div>
+      <div class="switch" role="group" aria-label="Billing period">
+        <button type="button" data-bill="m" aria-pressed="true">Monthly</button>
+        <button type="button" data-bill="q" aria-pressed="false">Quarterly <small>save 11%</small></button>
+      </div>
+    </header>
+    <div class="plans" id="plans"></div>
+    <p class="fine">All prices in rupees, GST included. Mats, blocks, straps and a towel are free in every class. Students and over-60s get 15% off any plan with ID.</p>
+  </section>
+
+  <!-- TEACHERS -->
+  <section class="panel-sec" id="teachers" aria-labelledby="te-title">
+    <header class="sec-head">
+      <p class="eyebrow">Who you will practise with</p>
+      <h2 id="te-title">Four teachers, <em>all of them full time.</em></h2>
+    </header>
+    <div class="teachers" id="teacherList"></div>
+  </section>
+
+  <!-- STUDIO + FAQ -->
+  <section class="panel-sec split" id="faq" aria-labelledby="f-title">
+    <div class="studio glass">
+      <p class="eyebrow">The studio</p>
+      <h2>Two rooms, one courtyard, <em>a lot of morning light.</em></h2>
+      <p>Halka started in 2019 as six mats in a converted bungalow garage. It now has a teak-floored Sky Room upstairs for flow and pilates, a quieter Garden Room for yin and breath, showers, lockers and a small shelf of books you are welcome to borrow.</p>
+      <ul class="ticks">
+        <li>Filtered water and herbal tea after every class</li>
+        <li>Lockers, two showers and a changing room</li>
+        <li>Street parking on the lane, bike stand inside the gate</li>
+        <li>Teachers trained in pre and post natal practice</li>
+      </ul>
+    </div>
+    <div class="faq">
+      <h2 id="f-title">Questions people ask <em>before their first class</em></h2>
+      <div id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="panel-sec book" id="book" aria-labelledby="b-title">
+    <div class="book-copy">
+      <p class="eyebrow">Free trial class</p>
+      <h2 id="b-title">Hold a mat. <em>The first class is on us.</em></h2>
+      <p>Pick any class this week. We keep a mat by the window for first-timers, and your teacher will find you before class to ask about injuries or anything we should know.</p>
+      <ol class="how">
+        <li><b>Choose a class</b><span>From the timetable, or the list here.</span></li>
+        <li><b>Arrive ten minutes early</b><span>Wear something you can stretch in. We have mats.</span></li>
+        <li><b>Decide later</b><span>No card details, no auto-renewal, no sales pitch.</span></li>
+      </ol>
+    </div>
+    <div class="book-side">
+      <form class="book-form glass" id="bookForm" novalidate>
+        <p class="demo-note"><b>Demo booking.</b> Nothing you type here is sent anywhere.</p>
+        <label class="fld"><span>Class</span><select name="slot" id="slotSel" required></select></label>
+        <div class="f2">
+          <label class="fld"><span>Your name</span><input name="name" required autocomplete="off" placeholder="Ishita K"></label>
+          <label class="fld"><span>Mobile</span><input name="phone" required inputmode="numeric" autocomplete="off" placeholder="98XXX XXXXX" pattern="[0-9 ]{10,11}"></label>
+        </div>
+        <fieldset class="fld lvl"><legend>Your practice so far</legend>
+          <label><input type="radio" name="lvl" value="Brand new" checked><span>Brand new</span></label>
+          <label><input type="radio" name="lvl" value="Done a few classes"><span>A few classes</span></label>
+          <label><input type="radio" name="lvl" value="Practises regularly"><span>Regular</span></label>
+        </fieldset>
+        <label class="fld"><span>Anything we should know? <small>Optional</small></span><textarea name="note" rows="2" maxlength="200" placeholder="A stiff lower back, a recent knee injury, 20 weeks pregnant"></textarea></label>
+        <p class="err" id="bookErr" role="alert"></p>
+        <button class="pill pill-solid big wide" type="submit">Hold my free mat</button>
+      </form>
+      <div class="ticket glass" id="ticket" hidden tabindex="-1" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="f-brand">
+      <p class="f-name">halka</p>
+      <p>A small yoga and pilates studio in Koregaon Park, Pune. Open every day from 6 am.</p>
+    </div>
+    <div class="f-col"><h3>Visit</h3><p>Koregaon Park, Pune<br>A short walk from North Main Road</p></div>
+    <div class="f-col"><h3>Talk to us</h3><p>+91 98XXX XXXXX<br>hello@halka-studio.example</p></div>
+    <div class="f-col"><h3>Front desk</h3><p>Mon to Sat, 6 am to 9 pm<br>Sun, 7 am to 12 noon</p></div>
+    <div class="map glass" role="img" aria-label="Map placeholder for Koregaon Park, Pune">
+      <svg viewBox="0 0 320 150" aria-hidden="true">
+        <path d="M-10 110 C 60 95, 120 120, 190 92 S 300 70, 340 80" class="road wide"/>
+        <path d="M70 -10 C 80 40, 60 90, 90 160" class="road"/>
+        <path d="M210 -10 C 200 50, 240 100, 230 160" class="road"/>
+        <path d="M-10 40 C 80 50, 200 30, 340 45" class="road"/>
+        <path d="M120 0 C 140 60, 130 100, 150 160" class="lane"/>
+        <circle cx="146" cy="66" r="18" class="ping"/>
+        <circle cx="146" cy="66" r="6" class="dot"/>
+        <text x="160" y="60">halka</text>
+      </svg>
+      <span>Map placeholder</span>
+    </div>
+    <p class="legal">Halka Studio is an invented business made for a design demo. Teachers, prices and the timetable are made up.</p>
+  </footer>
+</main>
+
+<a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+<noscript><p class="nojs">This page draws its statue in WebGL. The timetable and booking need JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

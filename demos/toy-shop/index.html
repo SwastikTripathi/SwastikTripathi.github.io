@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lattu Toy Works · Wooden and paper toys, made by hand</title>
+  <meta name="description" content="Lattu Toy Works: wooden toys turned and lacquered by hand near Channapatna, and paper toys printed on our own bench. Every toy has an age guide. A demo store.">
+  <meta name="theme-color" content="#ece3d1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ece3d1'/%3E%3Cpath d='M10 26 Q32 14 54 26 L35 50 L32 58 L29 50 Z' fill='%23d8432c'/%3E%3Cpath d='M11 28 Q32 18 53 28 L50 32 Q32 23 14 32 Z' fill='%23efb12f'/%3E%3Crect x='29' y='6' width='6' height='14' rx='2' fill='%231d1d2c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource/instrument-serif/400-italic.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/inter-tight/index.css">
+  <link rel="stylesheet" href="css/shop.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body data-page="home">
+  <div id="loader" aria-hidden="true"><div class="l-in"><span class="l-top"></span><span>Turning the toys</span><i id="lbar"></i></div></div>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="h-name">
+      <canvas id="gl" aria-label="A paper collage of a cut-out head with its lid lifted, stuffed with the wooden and paper toys we make. Activate a toy to open it in the shop."></canvas>
+      <div class="hero-copy" id="heroCopy">
+        <p class="kicker"><span class="pin" aria-hidden="true"></span>Toy workshop · near Channapatna, Karnataka</p>
+        <h1 id="h-name" class="name" aria-label="Lattu Toy Works"><span class="nstrip s1 torn" data-seed="7" data-depth="5" aria-hidden="true">Lattu</span><span class="nstrip s2 torn" data-seed="9" data-depth="5" aria-hidden="true">Toy Works</span></h1>
+        <p class="role"><span class="tape-label">Turned wood · Paper · Made by hand</span></p>
+        <p class="headline">Fewer, better toys. Turned, lacquered and folded by hand, made to outlast the childhood they were bought for.</p>
+        <p class="intro">Wooden toys from hale wood and lac coloured with turmeric and indigo, paper toys printed on our own bench. Every one comes with an age guide, so you know exactly who it is for.</p>
+        <div class="hero-foot">
+          <p class="sticky status"><b>On the lathe this week</b>Sixty lattus in sindoor red. Orders today ship by <span id="shipday">Saturday</span>.</p>
+          <div class="cta"><a class="btn" href="shop.html">Shop the toys</a><a class="btn ghost" href="#age">Shop by age</a></div>
+        </div>
+      </div>
+      <div id="tag" class="hover-tag" aria-hidden="true"><b></b><span></span><i></i></div>
+      <p class="hint" aria-hidden="true"><span class="desk">Every toy in the head is for sale. Hover one, click to open it. Poke the face to shake it.</span><span class="touch">Tap a toy to shop it.</span></p>
+    </section>
+
+    <section class="sec best" id="best" aria-labelledby="h-best">
+      <div class="sec-head">
+        <p class="eyebrow">01 · Pulled out of the head</p>
+        <h2 id="h-best" class="sec-title">The ones that <em>sell out first</em></h2>
+        <p class="sec-sub">Four toys families keep coming back for, usually for a second child or a niece.</p>
+      </div>
+      <div class="grid four" id="featured"></div>
+      <p class="more"><a class="btn ghost" href="shop.html">See all twelve toys</a></p>
+    </section>
+
+    <section class="sec age" id="age" aria-labelledby="h-age">
+      <div class="sec-head">
+        <p class="eyebrow">02 · Shop by age</p>
+        <h2 id="h-age" class="sec-title">Right toy, <em>right birthday</em></h2>
+        <p class="sec-sub">Each toy page has a full age guide: who it suits, the small-parts note and the skills it builds.</p>
+      </div>
+      <ol class="notes" id="ageNotes"></ol>
+    </section>
+
+    <section class="sec workshop" id="workshop" aria-labelledby="h-work">
+      <div class="sec-head">
+        <p class="eyebrow">03 · How a lattu gets made</p>
+        <h2 id="h-work" class="sec-title">Five stops on <em>the bench</em></h2>
+        <p class="sec-sub">About four minutes on the lathe, then two days of lacquer, checks and paper.</p>
+      </div>
+      <ol class="stubs">
+        <li class="stub" style="--tilt:-2deg"><span class="st-when">Wood</span><span class="st-what">Hale wood, soft and pale, from a managed plantation. Seasoned for three months so it does not crack.</span><span class="st-no" aria-hidden="true">Step 01</span></li>
+        <li class="stub" style="--tilt:1deg"><span class="st-when">Lathe</span><span class="st-what">Turned by hand to shape. Every edge rounded, every top spun on the bench before it moves on.</span><span class="st-no" aria-hidden="true">Step 02</span></li>
+        <li class="stub" style="--tilt:-1deg"><span class="st-when">Lacquer</span><span class="st-what">A stick of lac, coloured with turmeric, indigo and lac dye, pressed on while the piece spins. The heat does the rest.</span><span class="st-no" aria-hidden="true">Step 03</span></li>
+        <li class="stub" style="--tilt:2deg"><span class="st-when">Checks</span><span class="st-what">Small-parts cylinder, a 9 kg pull test on anything glued, and a look under a lamp for splinters.</span><span class="st-no" aria-hidden="true">Step 04</span></li>
+        <li class="stub" style="--tilt:-1deg"><span class="st-when">Paper</span><span class="st-what">Wrapped in printed newsprint and a card box. No plastic, no foam, nothing for the bin but paper.</span><span class="st-no" aria-hidden="true">Step 05</span></li>
+      </ol>
+    </section>
+
+    <section class="sec promise" id="promise" aria-labelledby="h-promise">
+      <div class="sec-head">
+        <p class="eyebrow">04 · What we promise</p>
+        <h2 id="h-promise" class="sec-title">Safe to chew, <em>easy to mend</em></h2>
+      </div>
+      <div class="clips">
+        <div class="clip" style="--tilt:-1.2deg"><div class="paper torn" data-seed="70"><span class="clip-where">Colours</span><span class="clip-title">Lac and plant colours. Nothing else touches the wood.</span><span class="clip-go">Turmeric yellow, indigo blue, lac-dye red. No lead, no synthetic paint.</span></div></div>
+        <div class="clip" style="--tilt:1.4deg"><div class="paper torn" data-seed="71"><span class="clip-where">Repairs</span><span class="clip-title">Broke it in the first year? Send it back, we fix it free.</span><span class="clip-go">After that, repairs are ₹99 plus shipping. Toys are meant to be handed down.</span></div></div>
+      </div>
+    </section>
+
+    <section class="sec notesec" id="parents" aria-labelledby="h-parents">
+      <div class="sec-head">
+        <p class="eyebrow">05 · From the post bag</p>
+        <h2 id="h-parents" class="sec-title">Notes from <em>parents</em></h2>
+      </div>
+      <ol class="notes three">
+        <li class="note" style="--paper:#f1e0ab"><div class="paper torn" data-seed="44"><span class="n-num">Ritika · Pune</span><h3 class="n-k">“The rattle survived teething and a dog.”</h3><p class="n-v">Bought the Ghungroo rattle for my daughter. Eight months later it has tooth marks and zero chips.</p></div></li>
+        <li class="note" style="--paper:#d3e2ec"><div class="paper torn" data-seed="45"><span class="n-num">Arjun · Kochi</span><h3 class="n-k">“My son spins the lattu better than I do.”</h3><p class="n-v">It took him two weekends. Now he challenges every uncle who visits.</p></div></li>
+        <li class="note" style="--paper:#f4d5cb"><div class="paper torn" data-seed="46"><span class="n-num">Farah · Bengaluru</span><h3 class="n-k">“The auto goes everywhere with us.”</h3><p class="n-v">Including to the actual auto stand, where it was very much admired.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="sec faq" id="faq" aria-labelledby="h-faq">
+      <div class="sec-head">
+        <p class="eyebrow">06 · Questions</p>
+        <h2 id="h-faq" class="sec-title">Before you <em>order</em></h2>
+      </div>
+      <div class="faqs">
+        <details open><summary>Is the lacquer safe if my baby chews it?</summary><p>Yes. Lac is a natural resin that has been used on Indian toys for centuries, and our colours come from turmeric, indigo and lac dye. Toys for under-3s carry only food-safe finishes.</p></details>
+        <details><summary>How fast do you ship?</summary><p>Most toys leave the workshop in 2 working days and reach most PIN codes in 3 to 6 days. Shipping is free over ₹999, otherwise ₹79.</p></details>
+        <details><summary>Can I gift wrap and add a note?</summary><p>Every toy has a gift option for ₹49: printed newsprint, cotton twine and a card with your message written by hand.</p></details>
+        <details><summary>Do you do return gifts for birthday parties?</summary><p>Yes, from 20 pieces. Lattus and paper boat kits are the favourites. Write to us with the date and the count.</p></details>
+        <details><summary>What if something breaks?</summary><p>For the first year we repair or replace it free. Send a photo and we send a pickup.</p></details>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" aria-labelledby="h-contact">
+      <div class="postcard"><div class="paper torn" data-seed="91">
+        <div class="pc-left">
+          <p class="eyebrow">07 · Visit or write</p>
+          <h2 id="h-contact" class="pc-title">Come see the lathe.</h2>
+          <p class="pc-status">The workshop is open to visitors on Saturdays. Bring the kids, they can turn a top themselves.</p>
+          <a class="pc-mail" href="shop.html">Or shop online</a>
+        </div>
+        <div class="pc-right">
+          <div class="pc-stamp" aria-hidden="true"><span>L</span><i>Hand made</i></div>
+          <ul class="pc-lines">
+            <li><span class="pl"><span>Where</span><span class="pc-host">Near Channapatna, Karnataka</span></span></li>
+            <li><span class="pl"><span>Hours</span><span class="pc-host">Mon to Sat, 9 am to 6 pm</span></span></li>
+            <li><span class="pl"><span>Phone</span><span class="pc-host">+91 98XXX XXXXX</span></span></li>
+            <li><span class="pl"><span>Email</span><span class="pc-host">hello@lattu.example</span></span></li>
+          </ul>
+        </div>
+      </div></div>
+    </section>
+  </main>
+  <noscript><p class="noscript">Lattu Toy Works: wooden and paper toys made by hand. This demo needs JavaScript.</p></noscript>
+  <script>setTimeout(function(){var l=document.getElementById("loader");if(l){l.classList.add("gone");document.body.classList.add("ready")}},5000)</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

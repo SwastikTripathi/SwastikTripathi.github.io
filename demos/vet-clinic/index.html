@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wagmore Pet Clinic · Vets for dogs, cats and small pets in HSR Layout, Bengaluru</title>
+  <meta name="description" content="Wagmore is a friendly neighbourhood vet clinic in HSR Layout, Bengaluru. Vaccinations, consults, grooming, dental care and surgery for dogs, cats and rabbits, with prices in rupees. Book a visit for your pet online.">
+  <meta name="theme-color" content="#8fd3ff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%238fd3ff'/%3E%3Cpath d='M5 3h2v3H5zM9 3h2v3H9zM2 6h2v3H2zM12 6h2v3h-2zM6 8h4v1h1v3H5V9h1z' fill='%2310233f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/space-grotesk/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="loader" aria-hidden="true"><canvas id="ldog" width="40" height="20"></canvas><p>Fetching the leash</p></div>
+  <canvas id="park" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#hero" aria-label="Wagmore Pet Clinic, back to top"><span id="brandPx"></span></a>
+    <nav aria-label="Sections">
+      <a href="#services">Services</a>
+      <a href="#vets">Vets</a>
+      <a href="#faq">FAQ</a>
+      <a href="#book" class="hl">Book</a>
+    </nav>
+  </header>
+
+  <div class="clock" aria-hidden="true"><b id="cTime">07:30</b><i id="cZone">Morning walk</i></div>
+
+  <main id="main" tabindex="-1">
+    <section class="sec hero" id="hero" aria-labelledby="h-hero">
+      <div class="hero-in">
+        <h1 id="h-hero"><span class="sr">Wagmore Pet Clinic</span><span class="pxh" data-px="WAGMORE|PET CLINIC" data-size="hero"></span></h1>
+        <div class="card hero-card"><div class="in">
+          <p class="chip">Vets for dogs, cats and small pets &middot; HSR Layout</p>
+          <p class="headline">A calm, friendly clinic where your pet is seen by a vet, not rushed through a queue.</p>
+          <p class="intro">Vaccinations, check-ups, grooming, dental care and surgery under one roof, run by two vets who have been looking after the neighbourhood's pets since 2016. Cats get their own waiting room.</p>
+          <p class="status"><i aria-hidden="true"></i>Open today, 9 am to 9 pm. Emergency line until 11 pm.</p>
+          <div class="cta"><a class="pbtn solid" href="#book">Book a visit &middot; &#8377;600</a><a class="pbtn" href="#services">Services and prices</a></div>
+        </div></div>
+      </div>
+      <p class="hint" aria-hidden="true"><span class="d">Click the grass to throw a ball</span><span class="t">Tap the grass to throw a ball</span></p>
+    </section>
+
+    <section class="sec" id="services" data-side="r" aria-labelledby="h-services">
+      <div class="card wide"><div class="in">
+        <p class="lab">01 &middot; Services and prices</p>
+        <h2 id="h-services"><span class="sr">Services and prices</span><span class="pxh" data-px="SERVICES"></span></h2>
+        <p class="intro">All prices in rupees, including GST. Medicines and lab tests are billed at cost and explained before we use them.</p>
+        <div class="tabs" role="tablist" aria-label="Service groups" id="svcTabs"></div>
+        <ul class="svc" id="svcList"></ul>
+      </div></div>
+    </section>
+
+    <section class="sec" id="vaccines" data-side="l" aria-labelledby="h-vax">
+      <div class="card"><div class="in">
+        <p class="lab">02 &middot; Vaccination schedule</p>
+        <h2 id="h-vax"><span class="sr">Puppy and kitten vaccines</span><span class="pxh" data-px="FIRST|VACCINES"></span></h2>
+        <ol class="sched">
+          <li><span>6 to 8 weeks</span><b>First combination shot, deworming</b></li>
+          <li><span>10 to 12 weeks</span><b>Second combination shot, deworming</b></li>
+          <li><span>14 to 16 weeks</span><b>Third combination shot and anti-rabies</b></li>
+          <li><span>Every year</span><b>Annual booster, anti-rabies, health check</b></li>
+        </ol>
+        <p class="intro small">The puppy course is &#8377;3,200 and the kitten course &#8377;2,600, including deworming and a printed vaccination card.</p>
+      </div></div>
+    </section>
+
+    <section class="sec" id="vets" data-side="r" aria-labelledby="h-vets">
+      <div class="card wide"><div class="in">
+        <p class="lab">03 &middot; The vets</p>
+        <h2 id="h-vets"><span class="sr">Our vets</span><span class="pxh" data-px="OUR VETS"></span></h2>
+        <div class="vets">
+          <article class="vet">
+            <div class="ava" data-ico="golden" aria-hidden="true"></div>
+            <div>
+              <h3>Dr. Kavya Shetty</h3>
+              <p class="role">BVSc &amp; AH, MVSc (Surgery) &middot; Founder</p>
+              <p>Kavya does the surgery and the difficult cases. Ten years in practice, a soft spot for anxious rescues, and very patient with first-time pet parents.</p>
+              <ul class="stack"><li>Soft tissue surgery</li><li>Orthopaedics</li><li>Kannada, English, Hindi</li></ul>
+            </div>
+          </article>
+          <article class="vet">
+            <div class="ava" data-ico="ginger" aria-hidden="true"></div>
+            <div>
+              <h3>Dr. Imran Qureshi</h3>
+              <p class="role">BVSc &amp; AH &middot; Medicine and cats</p>
+              <p>Imran runs the consults and the cat-friendly clinic: quiet room, no dogs, towels warmed for nervous patients. He also answers the emergency line most nights.</p>
+              <ul class="stack"><li>Internal medicine</li><li>Feline care</li><li>Urdu, English, Tamil</li></ul>
+            </div>
+          </article>
+        </div>
+        <p class="intro small">With them: two trained vet nurses and Sunil, our groomer of eight years, who has never met a dog he could not calm down.</p>
+      </div></div>
+    </section>
+
+    <section class="sec" id="book" data-side="l" aria-labelledby="h-book">
+      <div class="card wide"><div class="in">
+        <p class="lab">04 &middot; Appointments</p>
+        <h2 id="h-book"><span class="sr">Book a visit</span><span class="pxh" data-px="BOOK A VISIT"></span></h2>
+        <form class="booker" id="booker" novalidate>
+          <ol class="bk-steps" aria-hidden="true"><li class="on">Pet</li><li>Visit</li><li>Slot</li><li>You</li></ol>
+          <fieldset class="bk-pane on" data-step="0">
+            <legend>Who are we seeing?</legend>
+            <div class="species" id="bkSpecies"></div>
+            <label>Pet's name<input name="pet" placeholder="For example, Bruno" autocomplete="off"></label>
+          </fieldset>
+          <fieldset class="bk-pane" data-step="1">
+            <legend>What is the visit for?</legend>
+            <div class="chips" id="bkConcern"></div>
+          </fieldset>
+          <fieldset class="bk-pane" data-step="2">
+            <legend>Pick a day and time</legend>
+            <div class="days" id="bkDays"></div>
+            <div class="slots" id="bkSlots"></div>
+          </fieldset>
+          <fieldset class="bk-pane" data-step="3">
+            <legend>Your details</legend>
+            <label>Your name<input name="name" autocomplete="name" placeholder="Pet parent's name"></label>
+            <label>Mobile number<input name="phone" inputmode="tel" autocomplete="tel" placeholder="98XXX XXXXX"></label>
+            <label class="check"><input type="checkbox" name="first" checked> First visit to Wagmore</label>
+          </fieldset>
+          <div class="bk-pane done" data-step="4" role="status" aria-live="polite">
+            <div class="done-ico" id="doneIco" aria-hidden="true"></div>
+            <h3>See you and your pet soon</h3>
+            <p id="bkSummary"></p>
+            <p class="small">Demo site: nothing was sent. At the real clinic, the desk would confirm on WhatsApp.</p>
+            <button type="button" class="pbtn" id="bkAgain">Book another</button>
+          </div>
+          <div class="bk-nav">
+            <button type="button" class="pbtn ghost" id="bkBack" disabled>Back</button>
+            <p class="bk-err" id="bkErr" role="alert"></p>
+            <button type="button" class="pbtn solid" id="bkNext">Continue</button>
+          </div>
+        </form>
+      </div></div>
+    </section>
+
+    <section class="sec" id="reviews" data-side="r" aria-labelledby="h-rev">
+      <div class="card"><div class="in">
+        <p class="lab">05 &middot; Pet parents</p>
+        <h2 id="h-rev"><span class="sr">What pet parents say</span><span class="pxh" data-px="HAPPY TAILS"></span></h2>
+        <ul class="quotes">
+          <li><p>&ldquo;Bruno hates vets. Ten minutes in, he was asleep on Dr. Imran's feet. We have stopped dreading the annual booster.&rdquo;</p><span>Ananya, parent of Bruno, indie, 4</span></li>
+          <li><p>&ldquo;They called us twice the evening after Mishti's spay to check she was eating. Small thing, meant a lot.&rdquo;</p><span>Varun, parent of Mishti, cat, 1</span></li>
+          <li><p>&ldquo;Best groom our golden has had. Sunil sent photos halfway through because he knew I would worry.&rdquo;</p><span>Lakshmi, parent of Toffee, golden, 6</span></li>
+        </ul>
+      </div></div>
+    </section>
+
+    <section class="sec" id="faq" data-side="l" aria-labelledby="h-faq">
+      <div class="card"><div class="in">
+        <p class="lab">06 &middot; Questions</p>
+        <h2 id="h-faq"><span class="sr">Frequently asked questions</span><span class="pxh" data-px="GOOD TO KNOW"></span></h2>
+        <div class="faq">
+          <details open><summary>Do you see emergencies?</summary><p>Yes, during clinic hours walk straight in. After hours, call the emergency line until 11 pm and the on-call vet will meet you at the clinic or point you to the nearest 24 hour hospital.</p></details>
+          <details><summary>Should my pet fast before surgery?</summary><p>Dogs and cats: no food for 8 to 10 hours before, water until 2 hours before. Rabbits should not fast at all. We will send you a checklist when you book.</p></details>
+          <details><summary>Do you groom cats?</summary><p>We do, gently and only when needed: bath, de-matting and nail trims in the quiet cat room. Nervous cats can be groomed under mild sedation after a check-up.</p></details>
+          <details><summary>Can you visit at home?</summary><p>For vaccinations, elderly pets and post-surgery checks, yes. Home visits cost &#8377;1,200 within 5 km of HSR Layout.</p></details>
+          <details><summary>Do you treat rabbits, birds and tortoises?</summary><p>Rabbits and tortoises, yes. Birds we see for basic check-ups and refer specialist cases to an avian vet we trust.</p></details>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="sec contact" id="visit" data-side="c" aria-labelledby="h-visit">
+      <div class="card"><div class="in">
+        <p class="lab">07 &middot; Visit</p>
+        <h2 id="h-visit"><span class="sr">Visit us</span><span class="pxh" data-px="VISIT US" data-align="center"></span></h2>
+        <div class="visit">
+          <div class="map" role="img" aria-label="Pixel map placeholder of HSR Layout with the clinic marked"><canvas id="mapPx" width="96" height="56"></canvas><span>Map placeholder</span></div>
+          <div class="vinfo">
+            <p class="addr">Sector 2, HSR Layout, Bengaluru<br>Opposite the park, parking on the side road</p>
+            <a class="mail" href="tel:+919800000000">+91 98XXX XXXXX</a>
+            <table class="hours"><caption class="sr">Hours</caption><tbody>
+              <tr><th>Mon to Sat</th><td>9 am to 9 pm</td></tr>
+              <tr><th>Sunday</th><td>10 am to 2 pm</td></tr>
+              <tr><th>Emergency line</th><td>until 11 pm daily</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <p class="foot">Wagmore Pet Clinic &middot; Every animal on this page is drawn in code, pixel by pixel.</p>
+      </div></div>
+    </section>
+  </main>
+
+  <a class="demo-badge" href="../index.html">Demo site by Swastik Tripathi</a>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chakra Driving School · Two-wheeler, car and licence help in Whitefield, Bengaluru</title>
+  <meta name="description" content="Chakra Driving School, Whitefield, Bengaluru. Two-wheeler and car lessons with dual-control cars, licence help from learner's licence to test day, packages in rupees. Drive around the island to explore, or book a slot.">
+  <meta name="theme-color" content="#bfe6f0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff6b4a'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23fffaf0' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fffaf0'/%3E%3Cpath d='M13 32h14M37 32h14M32 37v14' stroke='%23fffaf0' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/fraunces/full.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/space-grotesk/index.css">
+  <link rel="stylesheet" href="../../_shared/node_modules/@fontsource-variable/jetbrains-mono/index.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {"imports":{"three":"../../_shared/node_modules/three/build/three.module.js","three/addons/":"../../_shared/node_modules/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="loader" aria-hidden="true"><div class="ld-car"><i></i><i></i></div><p>Warming up the engine</p></div>
+  <canvas id="gl" tabindex="0" aria-label="A small island with the driving school on it. Arrow keys or W A S D drive the learner car, Enter opens the stop you are parked at. Everything is also available as a plain page."></canvas>
+
+  <header class="top">
+    <button class="brand" id="brandBtn" type="button" aria-label="Chakra Driving School, back to the overview"><b><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M3 12h6.4M14.6 12H21M12 14.6V21" stroke="currentColor" stroke-width="2.6"/></svg></b><span>Chakra Driving School</span></button>
+    <nav aria-label="Site">
+      <button type="button" id="listBtn" class="pill">All courses and prices</button>
+      <button type="button" id="contactBtn" class="pill solid">Book a slot</button>
+    </nav>
+  </header>
+
+  <section id="intro" class="intro" aria-labelledby="iName">
+    <p class="kick"><span class="dot"></span><span id="iCount"></span></p>
+    <h1 id="iName">Chakra Driving School</h1>
+    <p class="role">Two-wheeler · Car · Licence help · Whitefield, Bengaluru</p>
+    <p class="head">Calm instructors, dual-control cars, and a licence at the end of it.</p>
+    <p class="body">Ravi started the school in 2011 with one car and a lot of patience. Fourteen years and thousands of nervous first drives later it is still family run: home pickup, women-only batches, and help with every form between your learner's licence and test day.</p>
+    <p class="status"><i aria-hidden="true"></i><span>New batches every Monday. Car courses from &#8377;6,500.</span></p>
+    <div class="cta">
+      <button type="button" class="btn solid" id="driveBtn">Take the wheel</button>
+      <button type="button" class="btn" id="listBtn2">See courses and prices</button>
+    </div>
+    <p class="keys"><span class="d"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive, <kbd>Enter</kbd> to open a stop</span><span class="t">Use the joystick to drive. Tap a sign to open it.</span></p>
+  </section>
+
+  <div id="near" class="near" hidden>
+    <span class="near-dot" aria-hidden="true"></span>
+    <span class="near-txt"><em id="nearN"></em><b id="nearT"></b></span>
+    <button type="button" id="nearOpen" class="btn solid sm">Open <span class="d">· Enter</span></button>
+  </div>
+
+  <div class="hud" aria-hidden="true">
+    <p class="hint"><span class="d"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> drive · <kbd>Enter</kbd> open · <kbd>L</kbd> list</span></p>
+    <p class="auto" id="auto">Autopilot · touch any key to take over</p>
+  </div>
+  <canvas id="map" width="300" height="300" aria-label="Map of the island. Click a dot to drive there." role="img"></canvas>
+  <div id="joy" class="joy" aria-hidden="true"><i></i></div>
+
+  <aside id="panel" class="panel" hidden role="dialog" aria-modal="false" aria-labelledby="pTitle">
+    <div class="p-bar"><span id="pNum"></span><button type="button" id="pClose" class="pill">Close <span class="d">· Esc</span></button></div>
+    <div id="pBody"></div>
+    <div class="p-foot"><button type="button" id="pNext" class="btn solid"></button></div>
+  </aside>
+
+  <section id="list" class="list" hidden aria-labelledby="lTitle" tabindex="-1">
+    <div class="l-in">
+      <div class="l-bar"><p class="kick">The plain page</p><button type="button" id="lClose" class="pill">Back to the island</button></div>
+      <h2 id="lTitle">Chakra Driving School</h2>
+      <p class="role">Two-wheeler · Car · Licence help · Whitefield, Bengaluru</p>
+      <p class="head">Calm instructors, dual-control cars, and a licence at the end of it.</p>
+      <p class="body">Family run since 2011. Home pickup within 5 km, women-only batches with a woman instructor, and help with every form from learner's licence to test day.</p>
+      <p class="status"><i aria-hidden="true"></i><span>New batches every Monday. Car courses from &#8377;6,500.</span></p>
+      <h3 class="l-h">Courses</h3><ol class="projects" id="lCourses"></ol>
+      <h3 class="l-h">Packages</h3><div id="lPacks"></div>
+      <h3 class="l-h">Instructors</h3><div id="lTeam"></div>
+      <div class="l-two">
+        <div><h3 class="l-h" id="bookH">Book a slot</h3><div id="lBook"></div></div>
+        <div><h3 class="l-h">Office</h3><a class="mail" href="mailto:hello@chakradriving.example">hello@chakradriving.example</a><div id="lContact"></div></div>
+      </div>
+      <p class="foot">Chakra Driving School · Whitefield, Bengaluru · +91 98XXX XXXXX. The island is built in your browser from simple shapes. <a href="../index.html">Demo site by Swastik Tripathi</a>.</p>
+    </div>
+  </section>
+
+  <a class="demo-tag" href="../index.html">Demo site by Swastik Tripathi</a>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
