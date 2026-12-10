@@ -288,4 +288,56 @@ $("#fAgain").addEventListener("click", () => { $("#fDone").hidden = true; form.h
   t.addEventListener("click", () => { try { localStorage.setItem("studio-plain", plain ? "0" : "1"); } catch (_) { /* ignore */ } location.search = plain ? "" : "?plain"; });
 }
 applyCur();
+
+// ------------------------------------------------------------ concept sites showcase (every demo, grouped)
+(function showcase() {
+  const tabs = $("#csTabs"); if (!tabs) return;
+  const groups = GROUPS.map((g) => ({ g, list: DEMOS.filter((d) => d.group === g) })).filter((x) => x.list.length);
+  let gi = 0, di = 0, timer = 0, hover = false, inView = false;
+  tabs.innerHTML = groups.map((x, i) => `<button type="button" role="tab" id="csT${i}" aria-selected="${i === 0}" aria-current="${i === 0}" data-g="${i}">${esc(x.g)}<span>${pad(x.list.length)}</span></button>`).join("");
+  const scr = $("#csScr"), img = $("#csImg"), ph = $("#csPh"), info = $("#csInfo"), dots = $("#csDots");
+  function render(anim) {
+    const list = groups[gi].list, d = list[di];
+    $$("button", tabs).forEach((b, i) => { b.setAttribute("aria-selected", i === gi); b.setAttribute("aria-current", i === gi); });
+    info.innerHTML = `<p class="st-label"><span class="label">Concept site</span>${esc(d.type)}</p><h3>${esc(d.brand)}</h3><p class="st-pitch">${esc(d.pitch)}</p><div class="st-acts"><a class="btn" href="${d.href}">Open site ${ARROW}</a><button type="button" class="btn ghost" data-get="${d.slug}">Get one like this</button></div>`;
+    if (anim && !reduced) { info.classList.toggle("swap", false); void info.offsetWidth; info.classList.add("swap"); }
+    dots.innerHTML = list.map((x, i) => `<button type="button" aria-label="${esc(x.brand)}" aria-current="${i === di}" data-d="${i}"></button>`).join("");
+    $("#csUrl").textContent = fakeUrl(d);
+    scr.href = d.href;
+    img.src = d.thumb; img.alt = `${d.brand}, a concept site for a ${d.type.toLowerCase()}, on a laptop`;
+    ph.src = d.iphone || d.thumb; ph.alt = `${d.brand} on a phone`;
+  }
+  function next() { const list = groups[gi].list; di = (di + 1) % list.length; if (di === 0) gi = (gi + 1) % groups.length; render(true); }
+  function arm() { clearTimeout(timer); if (reduced || plain || hover || document.hidden || !inView) return; timer = setTimeout(() => { next(); arm(); }, 5200); }
+  const cs = $("#cs");
+  new IntersectionObserver((es) => { inView = es[0].isIntersecting; arm(); }, { threshold: 0.35 }).observe(cs);
+  cs.addEventListener("pointerenter", () => { hover = true; clearTimeout(timer); });
+  cs.addEventListener("pointerleave", () => { hover = false; arm(); });
+  cs.addEventListener("focusin", () => { hover = true; clearTimeout(timer); });
+  cs.addEventListener("focusout", () => { hover = false; arm(); });
+  document.addEventListener("visibilitychange", arm);
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; gi = +b.dataset.g; di = 0; render(true); arm(); });
+  tabs.addEventListener("keydown", (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); gi = (gi + (e.key === "ArrowRight" ? 1 : groups.length - 1)) % groups.length; di = 0; render(true); $(`#csT${gi}`).focus(); });
+  info.addEventListener("click", (e) => { const g = e.target.closest("[data-get]"); if (g) getOne(g.dataset.get); });
+  dots.addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; di = +b.dataset.d; render(true); arm(); });
+  render(false);
+})();
+
+// ------------------------------------------------------------ hero: one quiet framed concept site, crossfading slowly
+(function heroPeek() {
+  const fig = $("#heroPeek"); if (!fig) return;
+  const pick = ["skin-clinic", "coaching-centre", "audio-shop"].map((s) => demoBySlug[s]).filter(Boolean);
+  const list = pick.length === 3 ? pick : DEMOS.slice(0, 3);
+  fig.innerHTML = `<div class="frame"><div class="tb"><i></i><i></i><i></i></div><div class="hp-scr">${list.map((d, i) => `<img src="${d.thumb}" alt="${esc(d.brand)}, a concept site" width="960" height="600"${i ? "" : ' class="on"'}>`).join("")}</div></div><figcaption>${list.map((d, i) => `<span${i ? "" : ' class="on"'}><span class="label">Concept site</span> ${esc(d.brand)} · ${esc(d.type)}</span>`).join("")}</figcaption>`;
+  if (reduced || plain) return;
+  let i = 0;
+  setInterval(() => {
+    if (document.hidden || scrollY > innerHeight) return;
+    const ims = $$(".hp-scr img", fig), caps = $$("figcaption > span", fig);
+    ims[i].classList.toggle("on", false); caps[i].classList.toggle("on", false);
+    i = (i + 1) % ims.length;
+    ims[i].classList.add("on"); caps[i].classList.add("on");
+  }, 6000);
+})();
+
 window.__studio = { getOne, preset };
