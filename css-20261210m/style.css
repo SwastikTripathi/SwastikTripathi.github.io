@@ -381,3 +381,16 @@ body.near-hand { cursor: pointer; }
 .w-grid .card.shuffling { transition: none; z-index: 1; }
 .note-narrow { display: none; }
 @media (max-width: 760px) { .note-wide { display: none; } .note-narrow { display: inline; } }
+
+/* resume-style timeline: grouped roles and section labels */
+.tl .role { margin-top: 18px; }
+.tl .role + .role { margin-top: 14px; }
+.tl .r-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.tl .r-title { font-family: var(--sans); font-weight: 600; font-size: 17px; color: rgba(240, 235, 226, .95); }
+.tl .r-when { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--dim); }
+.tl .role .pts { margin-top: 8px; }
+.tl .when a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 91, 46, .4); }
+.tl .when a:hover { border-bottom-color: var(--acc); }
+.tl > li.tl-group { padding: 0 0 5vh 48px; }
+.tl > li.tl-group::before { display: none; }
+.tl > li.tl-group .kicker { margin: 0; color: var(--dim); }

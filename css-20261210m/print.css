@@ -87,3 +87,9 @@ a { text-decoration: none !important; }
 /* fun extras never print */
 .finish, .nav-end, .toast, .hf-ring, .nums, .hint { display: none !important; }
 .shuffle { display: none !important; }
+.tl .role { margin-top: 3pt !important; }
+.tl .r-head { display: flex; justify-content: space-between; }
+.tl .r-title { font-weight: 600 !important; font-size: 9.8pt !important; color: #222 !important; }
+.tl .r-when { font-size: 8.4pt !important; color: #555 !important; }
+.tl > li.tl-group { padding: 4pt 0 2pt !important; }
+.tl > li.tl-group .kicker { font-size: 8.6pt !important; color: #555 !important; }

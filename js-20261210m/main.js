@@ -265,7 +265,7 @@ function onStageChange(name, el) {
 }
 
 // timeline items
-const tlItems = () => $$('.tl > li');
+const tlItems = () => $$('.tl > li:not(.tl-group)');
 const headlineEl = $('.hero .headline');
 
 // =============== input ===============
