@@ -702,3 +702,23 @@ html.comp-in .bars b{transform:none!important}
   .proof.hz .case-cols{gap:10px;font-size:.875rem;line-height:1.38}
   .proof.hz .case-cols h4{font-size:.75rem;margin-bottom:2px}
 }
+
+/* T589: device-only previews (transparent laptop / phones, no panel, caption or pill) on the page background.
+   Desktop: the preview sits beside the project column, centred on it; the two text columns run under the preview.
+   Every image is the same 3:2 canvas, so one width / max-height rule gives all five slides the same size. */
+.proof .shot{aspect-ratio:auto;background:none;box-shadow:none;-webkit-mask-image:none;mask-image:none;overflow:visible;margin:0}
+.proof .shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:0;margin-inline:auto}
+@media (min-width:861px){
+  .proof .case{grid-template-columns:minmax(300px,3.4fr) minmax(0,7fr);grid-template-areas:"h shot" ". cols";column-gap:clamp(32px,4vw,80px);row-gap:clamp(8px,1.6vh,20px)}
+  .proof .case-body{display:contents}
+  .proof .case-h{grid-area:h;align-self:center}
+  .proof .shot{grid-area:shot;align-self:center}
+  .proof .case-cols{grid-area:cols;align-self:start}
+  /* the longest blurb is 4 lines: reserve them so the preview sits at the same height on every slide */
+  .proof.hz .case-cols{min-height:calc(1.6em + 4 * 1.45em)}
+  /* pinned: the preview never pushes the text columns off screen (top bar 64 + nav ~60 + text ~150 + padding) */
+  .proof.hz .shot img{width:auto;max-width:100%;max-height:calc(100svh - 64px - 60px - 220px)}
+}
+@media (max-width:860px){
+  .proof.hz .shot img{width:auto;max-width:100%;max-height:30svh;border-radius:0}
+}

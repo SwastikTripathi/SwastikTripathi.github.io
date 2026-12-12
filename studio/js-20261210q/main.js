@@ -257,7 +257,7 @@ $("#cases").innerHTML = PROOF.map((p) => `
       <dl class="case-meta"><dt>Role</dt><dd>${esc((META[p.id] || [])[0] || "Builder")}</dd><dt>Platform</dt><dd>${esc((META[p.id] || [])[1] || "")}</dd><dt>Built with</dt><dd>${esc(p.stack.join(", "))}</dd>${p.url ? `<dt>Live</dt><dd><a href="${p.url}" target="_blank" rel="noopener">${esc(host(p.url))}</a></dd>` : `<dt>Live</dt><dd>Private build, in daily use</dd>`}</dl>
     </div>
     <div class="case-body">
-      <figure class="shot"><img src="assets/proof/${p.id}.jpg?v=4" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" width="1800" height="1125"></figure>
+      <figure class="shot"><img src="assets/proof/${p.id}.webp?v=5" alt="${esc(p.title)}: ${esc(p.tagline)}" loading="lazy" decoding="async" width="1800" height="1200"></figure>
       <div class="case-cols">
         <div><h4>What I built</h4><p>${esc(p.blurb)}</p></div>
         <div class="you"><h4>What it means for you</h4><p>${esc(FOR_YOU[p.id] || "")}</p></div>
@@ -298,8 +298,34 @@ $("#cases").innerHTML = PROOF.map((p) => `
     };
     const tick = () => { if (!raf) raf = requestAnimationFrame(update); };
     idx = () => cur;
-    to = (i) => { i = Math.max(0, Math.min(n - 1, i)); measure(); scrollTo({ top: Math.round(top + (dist * i) / (n - 1)), behavior: "smooth" }); };
-    addEventListener("scroll", tick, { passive: true });
+    to = (i) => { cancelSnap(); i = Math.max(0, Math.min(n - 1, i)); measure(); scrollTo({ top: Math.round(top + (dist * i) / (n - 1)), behavior: "smooth" }); };
+    // T589: when scrolling stops with the track between two slides, ease the PAGE to the nearer one (~400 ms).
+    // Only while pinned; any wheel, touch, key or pointer input cancels a pending or running snap; never while a finger is down.
+    const IDLE = 150, DUR = 400, outCubic = (t) => 1 - Math.pow(1 - t, 3);
+    let snapT = 0, snapRaf = 0, own = false, held = false;
+    const cancelSnap = () => { clearTimeout(snapT); snapT = 0; if (snapRaf) { cancelAnimationFrame(snapRaf); snapRaf = 0; } own = false; };
+    const snap = () => {
+      snapT = 0;
+      if (held) return;
+      measure();
+      const rel = scrollY - top;
+      if (rel <= 0 || rel >= dist) return;                       // above, below or exactly at an end: leave it alone
+      const step = dist / (n - 1), goal = Math.round(top + Math.round(rel / step) * step), from = scrollY, d = goal - from;
+      if (Math.abs(d) < 1) return;
+      const t0 = performance.now(); own = true;
+      const run = (now) => {
+        const t = Math.min(1, (now - t0) / DUR);
+        scrollTo({ top: from + d * outCubic(t), behavior: "instant" });
+        if (t < 1) snapRaf = requestAnimationFrame(run); else { snapRaf = 0; requestAnimationFrame(() => { own = false; }); }
+      };
+      snapRaf = requestAnimationFrame(run);
+    };
+    const later = () => { clearTimeout(snapT); snapT = setTimeout(snap, IDLE); };
+    addEventListener("scroll", () => { tick(); if (!own) later(); }, { passive: true });
+    ["wheel", "keydown"].forEach((t) => addEventListener(t, cancelSnap, { passive: true, capture: true }));
+    addEventListener("touchstart", () => { held = true; cancelSnap(); }, { passive: true, capture: true });
+    addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { held = true; cancelSnap(); } }, { passive: true, capture: true });
+    ["touchend", "touchcancel", "pointerup", "pointercancel"].forEach((t) => addEventListener(t, (e) => { if (e.pointerType === "touch") return; held = false; later(); }, { passive: true, capture: true }));
     addEventListener("resize", () => { measure(); tick(); }, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(() => { measure(); tick(); }).observe(document.body);
     // Left/Right while the pane is pinned (or the scroller has focus) step through the projects
