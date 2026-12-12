@@ -722,3 +722,8 @@ html.comp-in .bars b{transform:none!important}
 @media (max-width:860px){
   .proof.hz .shot img{width:auto;max-width:100%;max-height:30svh;border-radius:0}
 }
+/* T625: bigger tap areas on touch screens, layout unchanged */
+@media (pointer:coarse){
+  .topbar .who,.case-meta dd a{display:inline-block;padding-block:10px;margin-block:-10px}
+  .link{padding-block:10px;margin-block:-10px}
+}

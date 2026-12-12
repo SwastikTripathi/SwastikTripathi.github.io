@@ -429,6 +429,7 @@ $("#fAgain").addEventListener("click", () => { $("#fDone").hidden = true; form.h
   });
   const rio = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
   $$(".rv").forEach((el) => rio.observe(el));
+  window.__studioOK = true;
   const t = $("#plainToggle");
   t.textContent = plain ? "Turn the motion back on" : "Plain view: no motion";
   t.addEventListener("click", () => { try { localStorage.setItem("studio-plain", plain ? "0" : "1"); } catch (_) { /* ignore */ } location.search = plain ? "" : "?plain"; });

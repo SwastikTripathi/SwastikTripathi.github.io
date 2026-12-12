@@ -394,3 +394,14 @@ body.near-hand { cursor: pointer; }
 .tl > li.tl-group { padding: 0 0 5vh 48px; }
 .tl > li.tl-group::before { display: none; }
 .tl > li.tl-group .kicker { margin: 0; color: var(--dim); }
+
+/* T625: phones and Windows */
+.no-gl .finish, .no-gl .hint { display: none; }
+@media (max-width: 760px) {
+  /* the fixed name and resume button sat straight on top of scrolling text */
+  .nav::before { content: ""; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none; background: linear-gradient(var(--ink) 60%, rgba(12, 11, 10, 0)); }
+  /* bigger tap areas without moving anything */
+  .brand { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .foot a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .c-stack li { font-size: 11px; }
+}

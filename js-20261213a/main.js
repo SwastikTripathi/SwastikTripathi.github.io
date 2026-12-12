@@ -22,13 +22,21 @@ let lenis = null;
 
 // =============== three ===============
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true });
+// T625: some PCs (blocklisted or old GPU drivers, hardware acceleration off) have no WebGL. Then the page
+// runs without the 3D hand instead of hanging on the loader.
+const glOK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+let renderer = null;
+if (glOK) { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true }); } catch (e) { renderer = null; } }
+if (!renderer) { document.documentElement.classList.add('no-gl'); if (canvas) canvas.style.display = 'none'; }
+// let, not const: the frame loop steps it down if this GPU can't keep up (see govern)
+let DPR = Math.min(devicePixelRatio || 1, isMobile() ? 1.75 : 2);
+if (renderer) {
 renderer.setClearColor(0x000000, 0);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-const DPR = Math.min(devicePixelRatio || 1, isMobile() ? 1.75 : 2);
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight, false);
+}
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 60);
@@ -40,18 +48,21 @@ const toWorld = (px, py) => [(px / W - 0.5) * VIS_W, (0.5 - py / H) * VIS_H];
 const key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(-3, 5, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0xff7a4a, 2.4); rim.position.set(4, -2, -5); scene.add(rim);
 
-const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, { type: THREE.HalfFloatType, samples: isMobile() ? 2 : 4 });
-const composer = new EffectComposer(renderer, rt);
+let rt = null, composer = null, bloom = null;
+if (renderer) {
+rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, { type: THREE.HalfFloatType, samples: isMobile() ? 2 : 4 });
+composer = new EffectComposer(renderer, rt);
 composer.setPixelRatio(DPR);
 composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), isMobile() ? 0.22 : 0.28, 0.45, 0.95);
+bloom = new UnrealBloomPass(new THREE.Vector2(W, H), isMobile() ? 0.22 : 0.28, 0.45, 0.95);
 // keep scene alpha: bloom adds light (rgb) only, so it glows over the page as premultiplied light
 bloom.blendMaterial.blending = THREE.CustomBlending;
 bloom.blendMaterial.blendSrc = THREE.OneFactor; bloom.blendMaterial.blendDst = THREE.OneFactor;
 bloom.blendMaterial.blendSrcAlpha = THREE.ZeroFactor; bloom.blendMaterial.blendDstAlpha = THREE.OneFactor;
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+}
 
 // =============== pose state ===============
 // finger curls 0 (straight) .. 1 (fist); splays; thumb fold t + abduction tA; hand orientation rx/ry/rz; scale multiplier sc
@@ -233,6 +244,9 @@ function stageAnchor(el) {
   }
   const r = el.getBoundingClientRect();
   if (!r.width) return [W * .78, H * .55];
+  // T625: on phones the contact hand lives in its own box above "Say hi" and scrolls away with it,
+  // instead of being pinned over the email address
+  if (isMobile() && el.dataset.stage === 'contact') return [r.left + r.width / 2, Math.min(r.top + r.height / 2, H * .7)];
   return [r.left + r.width / 2, clamp(r.top + r.height / 2, H * (isMobile() ? .3 : .22), H * .7)];
 }
 function nearestPoint(el, ax, ay) {
@@ -291,11 +305,26 @@ bindPointTargets();
 function resize() {
   W = innerWidth; H = innerHeight; VIS_W = VIS_H * W / H;
   camera.aspect = W / H; camera.updateProjectionMatrix();
+  if (!renderer) return;
   renderer.setSize(W, H, false);
   composer.setSize(W, H);
   bloom.resolution.set(W, H);
 }
 addEventListener('resize', resize);
+
+// T625: weaker GPUs (many Windows laptops at 125-150% scaling) can't hold 60 fps with the bloom pass at full
+// resolution, and the page scroll stutters with them. Watch the frame time; if it stays slow, lower the
+// render resolution step by step, then drop the bloom.
+let slowT = 0, govLeft = 4;
+function govern(dt) {
+  if (!govLeft) return;
+  slowT = dt > 1 / 40 ? slowT + dt : Math.max(0, slowT - dt * .5);
+  if (slowT < 1.2) return;
+  slowT = 0; govLeft--;
+  if (DPR > 1) { DPR = Math.max(1, DPR - .25); renderer.setPixelRatio(DPR); composer.setPixelRatio(DPR); resize(); }
+  else if (bloom.enabled) bloom.enabled = false;
+  else govLeft = 0;
+}
 
 // =============== frame loop ===============
 const clock = new THREE.Clock();
@@ -432,7 +461,7 @@ function frame() {
   deckS += (deckT - deckS) * (1 - Math.exp(-dt * 7));
   deck.visible = deckS > .01; deck.scale.setScalar(Math.max(deckS, .001));
   stepConfetti(dt);
-  if (!(isMobile() && st.stageEl.dataset.m === 'peek')) composer.render();
+  if (!(isMobile() && st.stageEl.dataset.m === 'peek')) { composer.render(); govern(dt); }
 
   // move the page's spotlight with the hand
   const sx = (st.pos.x / VIS_W + .5) * W, sy = (.5 - (st.pos.y + 0.9 * scale) / VIS_H) * H;
