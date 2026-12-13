@@ -404,3 +404,10 @@ body.near-hand { cursor: pointer; }
   .foot a { display: inline-block; padding: 12px 0; margin: -12px 0; }
   .c-stack li { font-size: 11px; }
 }
+
+/* T638: on phones the hand rides in a faded strip at the bottom in the experience, projects, open source and skills
+   sections, so words reach the reading area before they pass under it */
+@media (max-width: 760px) {
+  body.peek::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(140px + env(safe-area-inset-bottom)); z-index: 5; pointer-events: none;
+    background: linear-gradient(rgba(12, 11, 10, 0), var(--ink) 55%); }
+}

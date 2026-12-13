@@ -236,7 +236,7 @@ function deckScreen() {
 }
 function stageAnchor(el) {
   const peek = el.dataset.m === 'peek' && isMobile();
-  if (peek) return [W * .87, H * .93]; // T638: a small hand tucked in the corner, half off screen, clear of the text
+  if (peek) return [W * .86, H - 16]; // T638: a small hand in the faded strip at the bottom (css body.peek::after), clear of the text
   if (el.dataset.stage === 'path' && !isMobile()) {
     // sit in the left gutter: the index fingertip stops just short of the timeline line, clear of the text
     const t = $('.tl').getBoundingClientRect();
@@ -351,7 +351,7 @@ function frame() {
 
   const S = STAGES[st.stage];
   const [ax, ay] = stageAnchor(st.stageEl);
-  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .62 : 1);
+  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .42 : 1);
 
   // who are we pointing at?
   const busy = now < st.busyUntil;
