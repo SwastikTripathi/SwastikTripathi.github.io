@@ -74,12 +74,14 @@ const FINGER = {
   call: { i: 1, m: 1, r: 1, p: 0, t: 0, tA: -.35, iS: 0, mS: 0, rS: 0, pS: .45, hook: 0 },
   deck: { i: .1, m: .14, r: .2, p: .26, t: .32, tA: .3, iS: .02, mS: 0, rS: 0, pS: .05, hook: 0 },
   // timeline: a relaxed point, index out, the other fingers loosely curled in a cascade, thumb resting on the middle finger
+  // T639: two fingers walk down the timeline (back from before 11 Dec)
+  walk: { i: .04, m: .04, r: 1, p: 1, t: 1, tA: .35, iS: .06, mS: -.06, rS: 0, pS: 0, hook: 0 },
   reach: { i: .03, m: .56, r: .68, p: .78, t: .42, tA: .06, iS: 0, mS: .02, rS: .04, pS: .08, hook: 0 },
 };
 const COUNT = (n) => ({ i: n >= 1 ? 0 : 1, m: n >= 2 ? 0 : 1, r: n >= 3 ? 0 : 1, p: n >= 4 ? 0 : 1, t: n >= 5 ? 0 : .95, tA: n >= 5 ? -.2 : .15, iS: n >= 2 ? -.08 : 0, mS: 0, rS: n >= 3 ? .06 : 0, pS: n >= 4 ? .18 : 0, hook: 0 });
 const STAGES = {
   hero: { f: 'relaxed', o: { rx: .12, ry: -.42, rz: .14, sc: 1.3 }, follow: .3 },
-  path: { f: 'reach', o: { rx: .6, ry: -.2, rz: -1.6, sc: .86 }, follow: .04 },
+  path: { f: 'walk', o: { rx: .05, ry: 1.5, rz: Math.PI - .06, sc: .9 }, follow: .05 },
   work: { f: 'deck', o: { rx: -.1, ry: .25, rz: -.38, sc: .9 }, follow: .15 },
   oss: { f: 'point', o: { rx: .1, ry: 2.7, rz: 0, sc: .8 }, follow: 0 },
   skills: { f: 'open', o: { rx: .1, ry: -.3, rz: .1, sc: .95 }, follow: .15 },
@@ -155,6 +157,7 @@ function initHand() {
 
 const noise = (t, s) => Math.sin(t * 0.9 + s * 1.7) * 0.6 + Math.sin(t * 2.13 + s * 4.1) * 0.3 + Math.sin(t * 0.37 + s) * 0.4;
 const extra = { i: 0, m: 0, r: 0, p: 0, t: 0 };
+const WALK = { w: 0, ph: 0 };
 function applyPose(time, amp) {
   const keys = ['i', 'm', 'r', 'p'];
   for (let k = 0; k < 4; k++) {
@@ -163,6 +166,12 @@ function applyPose(time, amp) {
     const lagN = amp * 0.05 * noise(time - 0.25, k + 0.5);
     const hook = P.hook;
     let a1 = c * 1.5 - hook * .4, a2 = Math.max(0, (c + lagN) * 1.72 + hook * .9), a3 = Math.max(0, (c + lagN * 1.4) * 1.05 + hook * .5);
+    if (WALK.w > .001 && k < 2) {
+      // legs: hip swings at the knuckle, knee bends on the swing-through
+      const ph = WALK.ph + k * Math.PI;
+      const w1 = Math.sin(ph) * .55, w2 = Math.max(0, Math.cos(ph)) * .9, w3 = w2 * .35;
+      a1 += (w1 - a1) * WALK.w; a2 += (w2 - a2) * WALK.w; a3 += (w3 - a3) * WALK.w;
+    }
     hand.set(ch.bones[1], a1, P[f + 'S']);
     hand.set(ch.bones[2], a2);
     hand.set(ch.bones[3], a3);
@@ -207,11 +216,13 @@ function thumbsMode() {
   tweenTo({ ...FINGER.thumbs, ...THUMBS_O, sc: (STAGES[st.stage] || STAGES.hero).o.sc }, .5, 'back.out(1.6)');
 }
 
+// T639: the wave's timeline is killed when the hand leaves the hero, or its last step drags the pose back to the hero's
+let waveTL = null;
 function wave() {
   if (reduce) return;
   st.lastWave = performance.now();
   const base = STAGES.hero.o.rz;
-  const tl = gsap.timeline();
+  const tl = waveTL = gsap.timeline();
   tl.to(P, { ...FINGER.open, ry: -.2, duration: .45, ease: 'power2.out' }, 0);
   const amps = [.5, -.18, .46, -.14, .36, -.08];
   amps.forEach((a, k) => tl.to(P, { rz: a, duration: .26, ease: 'sine.inOut' }, .2 + k * .26));
@@ -236,12 +247,11 @@ function deckScreen() {
 }
 function stageAnchor(el) {
   const peek = el.dataset.m === 'peek' && isMobile();
-  if (peek) return [W * .86, H - 16]; // T638: a small hand in the faded strip at the bottom (css body.peek::after), clear of the text
+  if (peek) return el.dataset.stage === 'path' ? [W * .8, H - 58] : [W * .86, H - 16]; // T639: the walking hand hangs from its wrist, so it sits higher // T638: a small hand in the faded strip at the bottom (css body.peek::after), clear of the text
   if (el.dataset.stage === 'path' && !isMobile()) {
-    // sit in the left gutter: the index fingertip stops just short of the timeline line, clear of the text
+    // T639: the walking hand stands on the timeline line in the left gutter
     const t = $('.tl').getBoundingClientRect();
-    const spx = baseScale() * STAGES.path.o.sc * H / VIS_H;
-    return [t.left - 8 - spx * 1.05, H * .44];
+    return [t.left - 14, H * .42];
   }
   const r = el.getBoundingClientRect();
   if (!r.width) return [W * .78, H * .55];
@@ -270,6 +280,7 @@ function pickStage() {
 }
 function onStageChange(name, el) {
   st.stage = name; st.stageEl = el;
+  if (name !== 'hero' && waveTL) { waveTL.kill(); waveTL = null; }
   document.body.classList.toggle('peek', el.dataset.m === 'peek');
   navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + el.closest('section').id));
   if (!st.booted) return;
@@ -351,7 +362,8 @@ function frame() {
 
   const S = STAGES[st.stage];
   const [ax, ay] = stageAnchor(st.stageEl);
-  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .42 : 1);
+  WALK.w += ((st.stage === 'path' && poseMode === 'stage' ? 1 : 0) - WALK.w) * (1 - Math.exp(-dt * 6));
+  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? (st.stage === 'path' ? .32 : .42) : 1);
 
   // who are we pointing at?
   const busy = now < st.busyUntil;
@@ -410,7 +422,10 @@ function frame() {
       st.pitch += (clamp((cy - hy) * -0.05, -.25, .25) - st.pitch) * (1 - Math.exp(-dt * 4));
     } else aimT = 0;
     if (st.stage === 'path' && poseMode === 'stage') {
-      // the hand points along the timeline from the gutter and the entry it reaches lights up
+      // two fingers walk down the timeline as you scroll, and the entry they reach lights up
+      const ph = scrollY * 0.014;
+      WALK.ph = ph;
+      ty += Math.abs(Math.cos(ph)) * (reduce ? .03 : .05) * scale;
       const items = tlItems(); let on = -1;
       items.forEach((li, k) => { if (li.getBoundingClientRect().top < H * .62) on = k; });
       items.forEach((li, k) => li.classList.toggle('on', k === on));
@@ -826,4 +841,4 @@ function boot() {
 boot();
 
 // debug hook for capture scripts
-window.__hand = { shuffleCards, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
+window.__hand = { WALK, shuffleCards, P, st, FX, tweenTo, wave, FINGER, highFive, snap, setFinish, showToast, get lenis() { return lenis; } };
