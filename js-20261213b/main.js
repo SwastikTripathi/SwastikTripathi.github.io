@@ -183,7 +183,8 @@ const st = {
 };
 let poseMode = '';
 function tweenTo(obj, dur = .7, ease = 'power3.inOut') {
-  if (reduce) dur = Math.min(dur, .25);
+  // T638: reduced motion keeps the hand's moves (scroll and pointer driven) at their normal, smooth pace;
+  // only the idle extras (wave, sway, confetti) are calmed or dropped
   return gsap.to(P, { ...obj, duration: dur, ease, overwrite: 'auto' });
 }
 function fingerPose(name) {
@@ -235,7 +236,7 @@ function deckScreen() {
 }
 function stageAnchor(el) {
   const peek = el.dataset.m === 'peek' && isMobile();
-  if (peek) return [W * .84, H * .93];
+  if (peek) return [W * .87, H * .93]; // T638: a small hand tucked in the corner, half off screen, clear of the text
   if (el.dataset.stage === 'path' && !isMobile()) {
     // sit in the left gutter: the index fingertip stops just short of the timeline line, clear of the text
     const t = $('.tl').getBoundingClientRect();
@@ -273,7 +274,7 @@ function onStageChange(name, el) {
   navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + el.closest('section').id));
   if (!st.booted) return;
   const head = el.closest('section').querySelector('h2, h1');
-  if (!reduce && !isMobile() && head && name !== 'hero' && !st.hoverEl) { st.pointEl = head; st.pointUntil = performance.now() + 1100; }
+  if (!isMobile() && head && name !== 'hero' && !st.hoverEl) { st.pointEl = head; st.pointUntil = performance.now() + 1100; }
   else settle();
   if (name === 'hero' && performance.now() - st.lastWave > 9000) setTimeout(wave, 250);
 }
@@ -350,7 +351,7 @@ function frame() {
 
   const S = STAGES[st.stage];
   const [ax, ay] = stageAnchor(st.stageEl);
-  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .8 : 1);
+  const scale = baseScale() * P.sc * (isMobile() && st.stageEl.dataset.m === 'peek' ? .62 : 1);
 
   // who are we pointing at?
   const busy = now < st.busyUntil;
@@ -397,12 +398,12 @@ function frame() {
     const c = 0.85 * scale;
     const rzc = P.rz + st.aim;
     tx = hx + Math.sin(rzc) * c; ty = hy - Math.cos(rzc) * c;
-    let fol = reduce ? 0 : S.follow;
+    let fol = reduce ? S.follow * .6 : S.follow;
     if (coarse && !st.touching && !st.cursor) fol = 0;
     if (st.cursor && fol > 0) {
       const [cx, cy] = toWorld(st.cursor[0], st.cursor[1]);
       let ox = (cx - hx) * fol, oy = (cy - hy) * fol;
-      const lim = 1.6 * scale, l = Math.hypot(ox, oy);
+      const lim = (isMobile() && st.stageEl.dataset.m === 'peek' ? .35 : 1.6) * scale, l = Math.hypot(ox, oy);
       if (l > lim) { ox *= lim / l; oy *= lim / l; }
       tx += ox; ty += oy;
       aimT = thumbs || busy ? 0 : clamp(-(cx - hx) * 0.07, -.3, .3);
@@ -419,7 +420,7 @@ function frame() {
       const ringPh = time % 2.6;
       aimT += ringPh < .7 ? Math.sin(ringPh * 34) * .07 * Math.sin(ringPh / .7 * Math.PI) : 0;
     }
-    if (!reduce) { ty += Math.sin(time * 1.1) * .035; tx += Math.sin(time * .7) * .02; }
+    { const a = reduce ? .4 : 1; ty += Math.sin(time * 1.1) * .035 * a; tx += Math.sin(time * .7) * .02 * a; }
   }
   if (!target) st.pitch *= 1 - Math.min(1, dt * 2);
   // phone hero: keep the wrist clear of the headline, even mid-wave
@@ -432,7 +433,7 @@ function frame() {
   }
 
   // springs
-  const k = reduce ? 9 : target ? 7 : 5.2;
+  const k = (target ? 7 : 5.2) * (reduce ? .8 : 1);
   const prevX = st.pos.x, prevY = st.pos.y;
   if (!st.booted) { st.pos.set(tx, ty); }
   st.pos.x += (tx - st.pos.x) * (1 - Math.exp(-dt * k));
@@ -443,7 +444,7 @@ function frame() {
   st.aim += wrapPI(aimT - st.aim) * (1 - Math.exp(-dt * (target ? 9 : 4)));
 
   // secondary motion: drag leans the wrist, fingers trail
-  const drag = reduce ? 0 : 1;
+  const drag = reduce ? .5 : 1;
   const lean = clamp(st.vel.x * .045, -.35, .35) * drag;
   const trail = clamp(-st.vel.y * .035, -.12, .12) * drag;
   extra.i = trail; extra.m = trail * 1.1; extra.r = trail * 1.2; extra.p = trail * 1.3; extra.t = trail * .5;
@@ -451,17 +452,17 @@ function frame() {
   group.position.set(st.pos.x, st.pos.y, 0);
   group.scale.set(scale * FX.pop * (1 + FX.sq), scale * FX.pop * (1 - FX.sq), scale * FX.pop);
   qz.setFromAxisAngle(AZ, P.rz + st.aim + lean);
-  qy.setFromAxisAngle(AY, P.ry + FX.spin + (reduce ? 0 : Math.sin(time * .6) * .06));
+  qy.setFromAxisAngle(AY, P.ry + FX.spin + Math.sin(time * .6) * (reduce ? .03 : .06));
   qx.setFromAxisAngle(AX, P.rx + st.pitch + clamp(st.vel.y * .03, -.2, .2) * drag);
   group.quaternion.copy(qz).multiply(qy).multiply(qx);
-  applyPose(time, reduce ? 0 : 1);
+  applyPose(time, reduce ? .5 : 1);
 
   mat.userData.uniforms.uTime.value = time;
   const deckT = st.stage === 'work' && (poseMode === 'stage' || st.shuffling) ? 1 : 0;
   deckS += (deckT - deckS) * (1 - Math.exp(-dt * 7));
   deck.visible = deckS > .01; deck.scale.setScalar(Math.max(deckS, .001));
   stepConfetti(dt);
-  if (!(isMobile() && st.stageEl.dataset.m === 'peek')) { composer.render(); govern(dt); }
+  composer.render(); govern(dt); // T638: phones keep the hand on screen in every section
 
   // move the page's spotlight with the hand
   const sx = (st.pos.x / VIS_W + .5) * W, sy = (.5 - (st.pos.y + 0.9 * scale) / VIS_H) * H;
@@ -478,7 +479,7 @@ function frame() {
 // =============== fun: high-five, snap, chrome confetti, finishes ===============
 const STAGE_POSE = () => STAGES[st.stage] || STAGES.hero;
 function handVisible() {
-  return !!hand && !(isMobile() && st.stageEl && st.stageEl.dataset.m === 'peek');
+  return !!hand;
 }
 function busyFor(ms) { st.busyUntil = performance.now() + ms; poseMode = 'fx'; }
 
@@ -812,10 +813,8 @@ function boot() {
       if (hand) {
         Object.assign(P, FINGER.fist, { rz: .2, sc: .6, ry: -1.2 });
         requestAnimationFrame(frame);
-        if (!reduce) {
-          gsap.to(P, { sc: STAGES.hero.o.sc, ry: STAGES.hero.o.ry, duration: 1.3, ease: 'expo.out' });
-          gsap.to(P, { ...FINGER.open, duration: .9, ease: 'back.out(1.4)', delay: .25, onComplete: () => { if (st.stage === 'hero') wave(); else settle(); } });
-        } else settle(.01);
+        gsap.to(P, { sc: STAGES.hero.o.sc, ry: STAGES.hero.o.ry, duration: 1.3, ease: 'expo.out' });
+        gsap.to(P, { ...FINGER.open, duration: .9, ease: reduce ? 'power2.out' : 'back.out(1.4)', delay: .25, onComplete: () => { if (st.stage === 'hero' && !reduce) wave(); else settle(); } });
       }
       if (!reduce) {
         gsap.from('.hero-name span', { yPercent: 40, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out' });

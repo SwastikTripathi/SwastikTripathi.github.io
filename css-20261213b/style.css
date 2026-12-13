@@ -259,7 +259,6 @@ section { position: relative; padding: 0 var(--pad); }
 }
 .print-only { display: none; }
 #gl { transition: opacity .45s ease; }
-@media (max-width: 760px) { body.peek #gl { opacity: 0; } }
 .wr-left, .sk-main, .p-right, .c-left { min-width: 0; }
 @media (max-width: 760px) {
   .writing, .skills, .path, .contact, .work { grid-template-columns: minmax(0, 1fr); }

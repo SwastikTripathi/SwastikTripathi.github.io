@@ -638,8 +638,7 @@ html.comp-in .bars b{transform:none!important}
 .stir{right:calc(var(--m) - 4px);top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:500 10px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:#d6c98f;opacity:.55;pointer-events:none}
 .stir .touch{display:none}
 @media (hover:none),(pointer:coarse){.stir .desk{display:none}.stir .touch{display:inline}}
-.plain .stir,.reduced .stir{display:none}
-@media (prefers-reduced-motion:reduce){.stir{display:none}.hero-pool{display:none}}
+.plain .stir{display:none}
 @media (max-width:860px){
   .hero-top nav{display:none}
   .hero-mid{top:24%}

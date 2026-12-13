@@ -44,7 +44,7 @@ const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">$
 // Phones run a smaller grid at dpr 1; it pauses when the hero is off screen or the tab is hidden.
 (function hero() {
   const el = $(".hero"), canvas = $("#pool");
-  if (!el || !canvas || reduced || plain) return;
+  if (!el || !canvas || plain) return; // T638: reduced motion runs a calmer pool instead of none
   const coarse = matchMedia("(pointer: coarse)").matches;
   const mobile = low || coarse || innerWidth < 760;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -52,7 +52,7 @@ const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">$
   const PAL = ["#12261a", "#a39c55", "#417c4c", "#7a6628", "#1d3a26"].map(hex);
   import("./fluid.js").then(({ createFluid }) => {
     let fluid;
-    try { fluid = createFluid(canvas, { mobile, reduced: false }); } catch (e) { return; } // no WebGL2: the CSS gradient stays
+    try { fluid = createFluid(canvas, { mobile, reduced }); } catch (e) { return; } // no WebGL2: the CSS gradient stays
     fluid.setPalette(PAL);
     el.classList.add("gl");
     let rect = el.getBoundingClientRect();
@@ -83,8 +83,9 @@ const amt = (inr, usd) => `<span data-inr="${esc(inr)}" data-usd="${esc(usd)}">$
       const now = performance.now(), dt = Math.min(0.033, (now - last) / 1000), t = (now - t0) / 1000; last = now;
       idle += dt;
       if (idle > 2.5) {
-        const nx = 0.5 + 0.34 * Math.sin(t * 0.21) + 0.1 * Math.sin(t * 0.53), ny = 0.5 + 0.3 * Math.cos(t * 0.17 + 1) + 0.08 * Math.sin(t * 0.41);
-        fluid.splat(nx, ny, (nx - gx) / dt * 0.3, (ny - gy) / dt * 0.3, 0.004);
+        const g = reduced ? 0.5 : 1, tg = t * g;
+        const nx = 0.5 + 0.34 * Math.sin(tg * 0.21) + 0.1 * Math.sin(tg * 0.53), ny = 0.5 + 0.3 * Math.cos(tg * 0.17 + 1) + 0.08 * Math.sin(tg * 0.41);
+        fluid.splat(nx, ny, (nx - gx) / dt * 0.3 * g, (ny - gy) / dt * 0.3 * g, 0.004);
         gx = nx; gy = ny;
       }
       fluid.step(dt, t);
@@ -275,7 +276,7 @@ $("#cases").innerHTML = PROOF.map((p) => `
   nav.innerHTML = `<p class="pn-count" aria-live="polite"></p><button type="button" class="pn-prev" aria-controls="cases">${ARROW}Previous</button><button type="button" class="pn-next" aria-controls="cases">Next ${ARROW}</button>`;
   sc.before(nav);
   const prev = $(".pn-prev", nav), next = $(".pn-next", nav), count = $(".pn-count", nav);
-  const pinned = !plain && !reduced && n > 1;
+  const pinned = !plain && n > 1; // T638: scroll-linked, so it stays on under reduced motion
   let cur = -1;
   const show = (i) => { if (i === cur) return; cur = i; prev.disabled = i <= 0; next.disabled = i >= n - 1; count.textContent = `${pad(i + 1)} / ${pad(n)}`; };
   let idx, to;
