@@ -264,7 +264,9 @@ export function buildHand({ quality = 1 } = {}) {
     ds[5] = Math.min(ds[5], S.thenar(x, y, z) + 0.03);
     let dmin = Infinity; for (let f = 0; f < 6; f++) dmin = Math.min(dmin, ds[f]);
     let osum = 0; const o = [];
-    for (let f = 0; f < 6; f++) { o[f] = Math.exp(-(ds[f] - dmin) / 0.022); osum += o[f]; }
+    // T665: sharper ownership (0.022 -> 0.012): skin between two fingers follows its own finger instead of
+    // stretching into a web when neighbours bend apart
+    for (let f = 0; f < 6; f++) { o[f] = Math.exp(-(ds[f] - dmin) / 0.012); osum += o[f]; }
     // palm owner: metacarpals by proximity, root near the wrist
     {
       const op = o[0] / osum;

@@ -82,7 +82,8 @@ const FINGER = {
 const COUNT = (n) => ({ i: n >= 1 ? 0 : 1, m: n >= 2 ? 0 : 1, r: n >= 3 ? 0 : 1, p: n >= 4 ? 0 : 1, t: n >= 5 ? 0 : .95, tA: n >= 5 ? -.2 : .15, iS: n >= 2 ? -.08 : 0, mS: 0, rS: n >= 3 ? .06 : 0, pS: n >= 4 ? .18 : 0, hook: 0 });
 const STAGES = {
   hero: { f: 'relaxed', o: { rx: .12, ry: -.42, rz: .14, sc: 1.3 }, follow: .3 },
-  path: { f: 'walk', o: { rx: .05, ry: 1.5, rz: Math.PI - .06, sc: .9 }, follow: .05 },
+  // T665: turned a little toward the viewer (ry 1.5 -> 1.05): side-on, the wrist read as a thin tube
+  path: { f: 'walk', o: { rx: .05, ry: 1.05, rz: Math.PI - .06, sc: .9 }, follow: .05 },
   work: { f: 'deck', o: { rx: -.1, ry: .25, rz: -.38, sc: .9 }, follow: .15 },
   oss: { f: 'point', o: { rx: .1, ry: 2.7, rz: 0, sc: .8 }, follow: 0 },
   skills: { f: 'open', o: { rx: .1, ry: -.3, rz: .1, sc: .95 }, follow: .15 },
@@ -167,11 +168,17 @@ function applyPose(time, amp) {
     const lagN = amp * 0.05 * noise(time - 0.25, k + 0.5);
     const hook = P.hook;
     let a1 = c * 1.5 - hook * .4, a2 = Math.max(0, (c + lagN) * 1.72 + hook * .9), a3 = Math.max(0, (c + lagN * 1.4) * 1.05 + hook * .5);
+    if (WALK.w > .001 && k >= 2) {
+      // T665 round 2: the tucked fingers fold at the middle and end joints, not the knuckle. A hard knuckle bend
+      // next to a straight walking finger stretched the skin between them into a web.
+      const kn = a1 * .65 * WALK.w;
+      a1 -= kn; a2 += kn * .7; a3 += kn * .3;
+    }
     if (WALK.w > .001 && k < 2) {
       // legs: hip swings at the knuckle, knee bends on the swing-through
       const ph = WALK.ph + k * Math.PI;
       // T665: legs never bend backwards past straight (that stretched the skin into a sheet), knees bend less
-      const w1 = .22 + Math.sin(ph) * .3, w2 = Math.max(0, Math.cos(ph)) * .6, w3 = w2 * .3;
+      const w1 = .2 + Math.sin(ph) * .24, w2 = Math.max(0, Math.cos(ph)) * .55, w3 = w2 * .3;
       a1 += (w1 - a1) * WALK.w; a2 += (w2 - a2) * WALK.w; a3 += (w3 - a3) * WALK.w;
     }
     hand.set(ch.bones[1], a1, P[f + 'S']);
