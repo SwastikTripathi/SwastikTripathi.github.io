@@ -75,7 +75,8 @@ const FINGER = {
   deck: { i: .1, m: .14, r: .2, p: .26, t: .32, tA: .3, iS: .02, mS: 0, rS: 0, pS: .05, hook: 0 },
   // timeline: a relaxed point, index out, the other fingers loosely curled in a cascade, thumb resting on the middle finger
   // T639: two fingers walk down the timeline (back from before 11 Dec)
-  walk: { i: .04, m: .04, r: 1, p: 1, t: 1, tA: .35, iS: .06, mS: -.06, rS: 0, pS: 0, hook: 0 },
+  // T665: the 11 Dec hand smears into a web when the tucked fingers and thumb fold all the way, so they rest half-curled
+  walk: { i: .04, m: .04, r: .62, p: .7, t: .38, tA: .12, iS: .04, mS: -.04, rS: .02, pS: .06, hook: 0 },
   reach: { i: .03, m: .56, r: .68, p: .78, t: .42, tA: .06, iS: 0, mS: .02, rS: .04, pS: .08, hook: 0 },
 };
 const COUNT = (n) => ({ i: n >= 1 ? 0 : 1, m: n >= 2 ? 0 : 1, r: n >= 3 ? 0 : 1, p: n >= 4 ? 0 : 1, t: n >= 5 ? 0 : .95, tA: n >= 5 ? -.2 : .15, iS: n >= 2 ? -.08 : 0, mS: 0, rS: n >= 3 ? .06 : 0, pS: n >= 4 ? .18 : 0, hook: 0 });
@@ -169,7 +170,8 @@ function applyPose(time, amp) {
     if (WALK.w > .001 && k < 2) {
       // legs: hip swings at the knuckle, knee bends on the swing-through
       const ph = WALK.ph + k * Math.PI;
-      const w1 = Math.sin(ph) * .55, w2 = Math.max(0, Math.cos(ph)) * .9, w3 = w2 * .35;
+      // T665: legs never bend backwards past straight (that stretched the skin into a sheet), knees bend less
+      const w1 = .22 + Math.sin(ph) * .3, w2 = Math.max(0, Math.cos(ph)) * .6, w3 = w2 * .3;
       a1 += (w1 - a1) * WALK.w; a2 += (w2 - a2) * WALK.w; a3 += (w3 - a3) * WALK.w;
     }
     hand.set(ch.bones[1], a1, P[f + 'S']);
