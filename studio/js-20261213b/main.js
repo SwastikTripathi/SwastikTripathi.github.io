@@ -416,6 +416,10 @@ form.addEventListener("submit", (e) => {
   if ($("#fMsg").value.trim()) rows.push(["Note", $("#fMsg").value]);
   $("#fDoneH").textContent = `Thank you, ${$("#fName").value.trim().split(" ")[0]}. Your request is ready.`;
   $("#fDoneList").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v).trim())}</dd>`).join("");
+  // T766: one tap sends it from the visitor's own email or WhatsApp (the page itself still sends nothing)
+  const body = "Hi Swastik, I'd like a free audit.\n\n" + rows.map(([k, v]) => `${k}: ${String(v).trim()}`).join("\n");
+  $("#fSendMail").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Free audit request: " + $("#fBiz").value.trim())}&body=${encodeURIComponent(body)}`;
+  $("#fSendWa").href = `https://wa.me/919123998339?text=${encodeURIComponent(body)}`;
   form.hidden = true; $("#fDone").hidden = false; $("#fDone").focus();
 });
 $("#fAgain").addEventListener("click", () => { $("#fDone").hidden = true; form.hidden = false; $("#fName").focus(); });

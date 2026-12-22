@@ -726,3 +726,4 @@ html.comp-in .bars b{transform:none!important}
   .topbar .who,.case-meta dd a{display:inline-block;padding-block:10px;margin-block:-10px}
   .link{padding-block:10px;margin-block:-10px}
 }
+.f-send{margin-top:4px;margin-bottom:14px}.f-send .btn.ghost{color:#133621;border-color:#133621;background:transparent} /* T766 */
