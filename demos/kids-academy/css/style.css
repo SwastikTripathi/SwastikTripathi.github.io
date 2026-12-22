@@ -320,7 +320,8 @@ body.scrolled .bar { background: rgba(247, 240, 225, .92); box-shadow: 0 var(--b
 @media (max-width: 759px) {
   .bar-nav .nav-sch { display: none; }
   .brand span { display: none; }
-  .ages { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ages { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .ages b { overflow-wrap: anywhere; }
   .ages a { padding: 12px 12px 10px; }
   .ages b { font-size: 17px; }
   .ages span { font-size: 15px; }
