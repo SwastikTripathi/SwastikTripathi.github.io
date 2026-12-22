@@ -223,7 +223,7 @@ body.scrolled .bar { background: rgba(247, 240, 225, .92); box-shadow: 0 var(--b
 .mast span + span { margin-left: .9em; }
 
 /* programs by age strip */
-.ages { max-width: 1240px; margin: 0 auto; padding: 8px var(--padx) 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gut); }
+.ages { max-width: 1240px; margin: 0 auto; padding: 8px var(--padx) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gut); }
 .ages a { position: relative; display: grid; gap: 2px; padding: 16px 18px 14px; text-decoration: none; background: var(--paper); border: var(--bw) solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
 .ages a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--acc); border-right: 2.5px solid var(--ink); }
 .ages a > * { padding-left: 12px; }
@@ -308,7 +308,7 @@ body.scrolled .bar { background: rgba(247, 240, 225, .92); box-shadow: 0 var(--b
 @keyframes pop { from { transform: scale(.92); opacity: 0; } }
 
 @media (max-width: 1000px) {
-  .ages { grid-template-columns: 1fr 1fr; }
+  .ages { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* T766: Safari let the cards push 8px past the screen */
   .week { grid-template-columns: 1fr; }
   .day { border-right: 0; border-bottom: 2px solid var(--ink); display: grid; grid-template-columns: 70px 1fr; }
   .day:last-child { border-bottom: 0; }

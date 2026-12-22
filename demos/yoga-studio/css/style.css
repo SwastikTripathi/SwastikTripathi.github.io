@@ -235,7 +235,8 @@ main { position: relative; z-index: 2; }
 .lvl { display: flex; flex-wrap: wrap; gap: 8px; }
 .lvl legend { width: 100%; }
 .lvl label { cursor: pointer; }
-.lvl input { position: absolute; opacity: 0; pointer-events: none; }
+.lvl input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; left: 0; top: 0; }
+.lvl label { position: relative; } /* T766: the hidden radios took the form width and pushed the page sideways */
 .lvl span { display: inline-block; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(251, 245, 238, 0.22); font-size: 14px; transition: 0.25s; }
 .lvl input:checked + span { background: var(--ink); color: var(--night); border-color: var(--ink); }
 .lvl input:focus-visible + span { outline: 2px solid var(--dawn); outline-offset: 2px; }
