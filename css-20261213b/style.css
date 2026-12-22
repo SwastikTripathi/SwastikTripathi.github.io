@@ -47,6 +47,8 @@ body:not(.is-loading) .loader { opacity: 0; visibility: hidden; }
   padding: 18px var(--pad); pointer-events: none;
 }
 .nav > * { pointer-events: auto; }
+/* T766: on desktop too, scrolled text ran under the name, the section pill and the buttons */
+.nav::before { content: ""; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none; background: linear-gradient(var(--ink) 60%, rgba(12, 11, 10, 0)); }
 .brand { text-decoration: none; font-weight: 700; }
 .brand span { color: var(--acc); margin: 0 3px; }
 .nav nav { display: flex; gap: 6px; background: rgba(20, 18, 16, 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--faint); border-radius: 999px; padding: 5px; }
