@@ -18,7 +18,7 @@ const demoBySlug = Object.fromEntries(DEMOS.map((d) => [d.slug, d]));
 const fakeUrl = (d) => d.brand.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "") + ".in";
 const go = (id) => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); };
 
-// ------------------------------------------------------------ currency (same rule as his site: India -> INR, else USD)
+// ------------------------------------------------------------ currency toggle, unused since T896 (no prices on the page)
 let cur = null;
 try { cur = localStorage.getItem("cur"); } catch (e) { /* private mode */ }
 if (cur !== "inr" && cur !== "usd") {
