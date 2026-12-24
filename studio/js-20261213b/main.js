@@ -122,7 +122,7 @@ function showLeak(k, first) {
   list.innerHTML = k.l.map((t) => `<li>${esc(t)}</li>`).join("");
   $("#fixPkg").textContent = k.p;
   const fn = $("#fixNum"), ft = $("#fixTime");
-  fn.textContent = "Scoped on a free call"; ft.textContent = k.t[0];
+  fn.textContent = "Let's hop on a call"; ft.textContent = k.t[0];
   const d = (k.k === "salon" && DEMOS.find((x) => /salon|spa/i.test(x.type))) || (k.k === "clinic" && demoBySlug["dental-clinic"]) || (k.k === "estate" && demoBySlug["interior-studio"]) || firstOf(k.group) || DEMOS[0];
   const pic = $("#leakPic");
   const swap = () => { $("#leakImg").src = d.thumb; $("#leakImg").alt = `${d.brand}, a concept site for a ${d.type.toLowerCase()}`; $("#leakUrl").textContent = fakeUrl(d); $("#leakCap").innerHTML = `<span class="label">Concept site</span> ${esc(d.brand)} · ${esc(d.type)}. <a class="link" href="${d.href}">Open it</a>`; pic.classList.remove("swapping"); };
@@ -207,7 +207,7 @@ $("#acc").innerHTML = ALL.map((p, i) => {
         <p class="who2">${esc(p.who)}</p>
         <ul>${p.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
         <div class="cost">
-          ${custom ? `<p class="cost-row"><b class="q">${esc(p.price)}</b></p>` : `<p class="cost-row"><b class="q">Scoped on a free call</b></p>
+          ${custom ? `<p class="cost-row"><b class="q">${esc(p.price)}</b></p>` : `<p class="cost-row"><b class="q">Let's hop on a call</b></p>
           <p class="ready">${esc(p.ready)}</p>`}
           <button type="button" class="btn inv" data-choose="${p.id}">${custom ? "Tell me what you need" : "Choose this plan"} ${ARROW}</button>
         </div>

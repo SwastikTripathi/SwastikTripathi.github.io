@@ -39,7 +39,7 @@ export const CUSTOM = {
   id: "custom", name: "Tell me what your business needs",
   who: "Custom tools, dashboards, apps and automations, shaped around how your business already works.",
   items: ["Internal tools and dashboards for your team", "Web and mobile apps for your customers", "Automations that join WhatsApp, sheets, payments and email", "You agree the full scope before any work begins"],
-  price: "Shaped on a free call",
+  price: "Let's hop on a call",
 };
 
 export const CARE = {
