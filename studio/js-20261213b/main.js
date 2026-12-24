@@ -122,8 +122,7 @@ function showLeak(k, first) {
   list.innerHTML = k.l.map((t) => `<li>${esc(t)}</li>`).join("");
   $("#fixPkg").textContent = k.p;
   const fn = $("#fixNum"), ft = $("#fixTime");
-  fn.dataset.inr = k.n[0]; fn.dataset.usd = k.n[1]; ft.dataset.inr = k.t[0]; ft.dataset.usd = k.t[1];
-  applyCur();
+  fn.textContent = "Scoped on a free call"; ft.textContent = k.t[0];
   const d = (k.k === "salon" && DEMOS.find((x) => /salon|spa/i.test(x.type))) || (k.k === "clinic" && demoBySlug["dental-clinic"]) || (k.k === "estate" && demoBySlug["interior-studio"]) || firstOf(k.group) || DEMOS[0];
   const pic = $("#leakPic");
   const swap = () => { $("#leakImg").src = d.thumb; $("#leakImg").alt = `${d.brand}, a concept site for a ${d.type.toLowerCase()}`; $("#leakUrl").textContent = fakeUrl(d); $("#leakCap").innerHTML = `<span class="label">Concept site</span> ${esc(d.brand)} · ${esc(d.type)}. <a class="link" href="${d.href}">Open it</a>`; pic.classList.remove("swapping"); };
@@ -200,7 +199,7 @@ const ALL = [...PLANS, CUSTOM];
 $("#acc").innerHTML = ALL.map((p, i) => {
   const custom = p.id === "custom";
   return `<li class="plate${i === 0 ? " open" : ""}${custom ? " custom" : ""}${PLAN_SHOTS[p.id] ? " has-shots" : ""}" data-plan="${p.id}">
-    <button type="button" class="plate-btn" aria-expanded="${i === 0}" aria-controls="pb-${p.id}"><span class="pl-n">${pad(i + 1)}</span><span class="pl-p">${custom ? "Quote" : amt(p.inr, p.usd)}</span><span class="pl-r">${esc(custom ? "After a free call" : p.ready)}</span><span class="pl-v">${esc(custom ? "Something else" : p.name)}</span></button>
+    <button type="button" class="plate-btn" aria-expanded="${i === 0}" aria-controls="pb-${p.id}"><span class="pl-n">${pad(i + 1)}</span><span class="pl-p">${custom ? "Custom" : "Package"}</span><span class="pl-r">${esc(custom ? "After a free call" : p.ready)}</span><span class="pl-v">${esc(custom ? "Something else" : p.name)}</span></button>
     <div class="pb" id="pb-${p.id}">
       <div class="pb-l">
         <p class="pl-n">${pad(i + 1)} / ${pad(ALL.length)}</p>
@@ -208,8 +207,7 @@ $("#acc").innerHTML = ALL.map((p, i) => {
         <p class="who2">${esc(p.who)}</p>
         <ul>${p.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
         <div class="cost">
-          ${custom ? `<p class="cost-row"><b class="q">${esc(p.price)}</b></p>` : `<p class="cost-row"><span class="k">One-time, from</span>${money(p.inr, p.usd)}<span class="w">to build it</span></p>
-          ${p.monthly ? `<p class="cost-row m"><span class="k">${p.monthly.k}</span>${money(p.monthly.inr, p.monthly.usd)}<span class="w">hosting, updates and support</span></p>` : ""}
+          ${custom ? `<p class="cost-row"><b class="q">${esc(p.price)}</b></p>` : `<p class="cost-row"><b class="q">Scoped on a free call</b></p>
           <p class="ready">${esc(p.ready)}</p>`}
           <button type="button" class="btn inv" data-choose="${p.id}">${custom ? "Tell me what you need" : "Choose this plan"} ${ARROW}</button>
         </div>
@@ -227,7 +225,7 @@ $("#acc").addEventListener("click", (e) => {
   const b = e.target.closest(".plate-btn"); if (b) openPlate(b.closest(".plate").dataset.plan);
 });
 $("#acc").addEventListener("mouseover", (e) => { if (!matchMedia("(hover:hover) and (min-width:861px)").matches) return; const b = e.target.closest(".plate-btn"); if (b) openPlate(b.closest(".plate").dataset.plan); });
-$("#care").innerHTML = `<div><h3>${CARE.name}, optional</h3><p class="cp">${amt(CARE.inr.replace(" a month", ""), CARE.usd.replace(" a month", ""))}<small>a month</small></p><p class="cw">From this price: ${CARE.what}.</p></div><ul>${CARE.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="btn ghost" data-care>Add the care plan</button>`;
+$("#care").innerHTML = `<div><h3>${CARE.name}, optional</h3><p class="cw">Monthly ${CARE.what}.</p></div><ul>${CARE.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="btn ghost" data-care>Add the care plan</button>`;
 $("#care").addEventListener("click", (e) => { if (e.target.closest("[data-care]")) preset({ plan: "care" }); });
 
 // ------------------------------------------------------------ reel: lazy, muted autoplay in view, sound toggle
